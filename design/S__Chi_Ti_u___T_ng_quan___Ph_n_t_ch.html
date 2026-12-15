@@ -1,0 +1,1902 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sổ Chi Tiêu — Quản lý &amp; Phân tích thu chi cá nhân</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c8b34cc65390d2e3===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#E11D48',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCE1FF',
+        'light-on-secondary-container': '#1D2C63',
+        'light-tertiary': '#8E0026',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDADA',
+        'light-on-tertiary-container': '#68001A',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6F8FB',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#F6F8FB',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F3F9',
+        'light-surface-container': '#E8ECF5',
+        'light-surface-container-high': '#E0E5F0',
+        'light-surface-container-highest': '#D6DCE9',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#B7C4FF',
+        'dark-on-secondary': '#1D2C63',
+        'dark-secondary-container': '#35437B',
+        'dark-on-secondary-container': '#DCE1FF',
+        'dark-tertiary': '#FFB3B6',
+        'dark-on-tertiary': '#68001A',
+        'dark-tertiary-container': '#920028',
+        'dark-on-tertiary-container': '#FFDADA',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fraunces"', 'sans-serif'],
+        'headline': ['"Fraunces"', 'sans-serif'],
+        'title': ['"Source Sans 3"', 'sans-serif'],
+        'body': ['"Source Sans 3"', 'sans-serif'],
+        'label': ['"Source Sans 3"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Source+Sans+3:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body min-h-screen antialiased">
+
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant">
+      <div class="max-w-[1320px] mx-auto px-gutter-md lg:px-page-margin py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">account_balance_wallet</span>
+          </div>
+          <div>
+            <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface leading-tight">Sổ Chi Tiêu</h1>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Sổ cái thu chi cá nhân &amp; dòng tiền dự án</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Bar -->
+        <nav aria-label="Điều hướng chính" class="flex flex-wrap items-center gap-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-xs">
+          <a href="#sec-overview" data-nav-link="sec-overview" class="nav-pill-link inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label bg-light-surface-container-lowest text-light-primary border border-light-outline-variant transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">dashboard</span>
+            <span>Tổng quan</span>
+          </a>
+          <a href="#sec-trend" data-nav-link="sec-trend" class="nav-pill-link inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface border border-transparent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">monitoring</span>
+            <span>Xu hướng</span>
+          </a>
+          <a href="#sec-structure" data-nav-link="sec-structure" class="nav-pill-link inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface border border-transparent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">category</span>
+            <span>Danh mục</span>
+          </a>
+          <a href="#sec-budget" data-nav-link="sec-budget" class="nav-pill-link inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface border border-transparent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">pie_chart</span>
+            <span>Ngân sách</span>
+          </a>
+          <a href="#sec-ledger" data-nav-link="sec-ledger" class="nav-pill-link inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface border border-transparent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">receipt_long</span>
+            <span>Lịch sử chi tiêu</span>
+          </a>
+          <a href="#sec-ai" data-nav-link="sec-ai" class="nav-pill-link inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface border border-transparent transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+            <span>Trợ lý AI</span>
+          </a>
+        </nav>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- Full Calendar Date / Month / Year Picker -->
+          <div id="calendar-picker-root" class="relative">
+            <button id="calendar-picker-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" class="inline-flex items-center gap-gutter-sm bg-light-surface-container-low hover:bg-light-surface-container border border-light-outline-variant rounded px-gutter-sm py-gutter-xs text-label-md font-label text-light-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">calendar_month</span>
+              <span id="calendar-trigger-label" data-design-text-token="label-md" class="tabular-nums">Tháng 12/2026</span>
+              <span class="material-symbols-outlined text-body-md text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+            </button>
+
+            <!-- Calendar Popover -->
+            <div id="calendar-popover" role="dialog" aria-label="Chọn ngày, tháng, năm" hidden class="absolute right-0 mt-gutter-xs w-80 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-lg p-gutter-md z-50 flex flex-col gap-gutter-sm">
+              <!-- Month / Year Navigation -->
+              <div class="flex items-center justify-between gap-gutter-xs">
+                <button id="cal-prev-month" type="button" aria-label="Tháng trước" class="w-7 h-7 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low inline-flex items-center justify-center text-light-on-surface">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+                </button>
+                <div class="flex items-center gap-gutter-xs">
+                  <label for="cal-month-select" class="sr-only">Chọn tháng</label>
+                  <select id="cal-month-select" class="rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm font-label text-light-on-surface py-gutter-xs pl-gutter-sm pr-gutter-md">
+                    <option value="01">Tháng 1</option>
+                    <option value="02">Tháng 2</option>
+                    <option value="03">Tháng 3</option>
+                    <option value="04">Tháng 4</option>
+                    <option value="05">Tháng 5</option>
+                    <option value="06">Tháng 6</option>
+                    <option value="07">Tháng 7</option>
+                    <option value="08">Tháng 8</option>
+                    <option value="09">Tháng 9</option>
+                    <option value="10">Tháng 10</option>
+                    <option value="11">Tháng 11</option>
+                    <option value="12">Tháng 12</option>
+                  </select>
+                  <label for="cal-year-select" class="sr-only">Chọn năm</label>
+                  <select id="cal-year-select" class="rounded bg-light-surface-container-low border border-light-outline-variant text-label-sm font-label text-light-on-surface py-gutter-xs pl-gutter-sm pr-gutter-md font-mono">
+                    <option value="2025">2025</option>
+                    <option value="2026">2026</option>
+                    <option value="2027">2027</option>
+                  </select>
+                </div>
+                <button id="cal-next-month" type="button" aria-label="Tháng sau" class="w-7 h-7 rounded border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low inline-flex items-center justify-center text-light-on-surface">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+                </button>
+              </div>
+
+              <!-- Weekday Headers -->
+              <div class="grid grid-cols-7 gap-gutter-xs text-center">
+                <span class="font-label text-label-sm text-light-on-surface-variant">T2</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">T3</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">T4</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">T5</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">T6</span>
+                <span class="font-label text-label-sm text-light-on-surface-variant">T7</span>
+                <span class="font-label text-label-sm text-light-error">CN</span>
+              </div>
+
+              <!-- Calendar Days Grid -->
+              <div class="grid grid-cols-7 gap-gutter-xs" id="cal-days-grid"></div>
+
+              <!-- Footer Actions -->
+              <div class="flex items-center justify-between gap-gutter-xs pt-gutter-xs border-t border-light-outline-variant">
+                <button id="cal-select-whole-month" type="button" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-primary-container">Xem cả tháng này</button>
+                <button id="cal-select-today" type="button" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low">13/12/2026</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <button id="open-add-drawer-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary font-label hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:opacity-90 transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg" class="text-label-lg">Thêm giao dịch</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-[1320px] w-full mx-auto px-gutter-md lg:px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Top KPI Summary Strip -->
+      <section id="sec-overview" aria-label="Tổng quan tài chính" class="scroll-mt-24 grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+        <!-- KPI 1: Tổng thu nhập -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-7 h-7 rounded bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">south_west</span>
+              </span>
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Tổng thu nhập</h2>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">trending_up</span>
+              <span id="kpi-income-count" data-design-text-token="label-sm" class="font-label text-label-sm">0 khoản</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="kpi-income-value" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-success tabular-nums">0 ₫</p>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <p id="kpi-income-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Thu nhập từ hợp đồng &amp; dự án</p>
+              <span id="kpi-income-delta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums shrink-0">+0%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- KPI 2: Tổng chi tiêu -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-7 h-7 rounded bg-light-tertiary-container text-light-on-tertiary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">north_east</span>
+              </span>
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Tổng chi tiêu</h2>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-tertiary-container text-light-on-tertiary-container">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">trending_down</span>
+              <span id="kpi-expense-count" data-design-text-token="label-sm" class="font-label text-label-sm">0 khoản</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="kpi-expense-value" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-tertiary tabular-nums">0 ₫</p>
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <p id="kpi-expense-sub" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Trung bình 0 ₫/ngày</p>
+              <span id="kpi-expense-delta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-tertiary tabular-nums shrink-0">+0%</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- KPI 3: Số dư ròng -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm h-full">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="w-7 h-7 rounded bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance</span>
+              </span>
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Số dư ròng kỳ này</h2>
+            </div>
+            <span id="kpi-savings-badge" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+              <span id="kpi-savings-rate" data-design-text-token="label-sm" class="font-label text-label-sm">Tiết kiệm 0%</span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="kpi-net-value" data-design-text-token="mono-lg" class="font-mono text-mono-lg text-light-primary tabular-nums">0 ₫</p>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="w-full h-1.5 rounded-full bg-light-surface-container overflow-hidden">
+                <div id="kpi-budget-bar" class="h-full rounded-full bg-light-primary transition-all duration-state-change" style="width:0%"></div>
+              </div>
+              <p id="kpi-budget-status" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Đã dùng 0% tổng ngân sách tháng</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Asymmetric 2-Column Layout: Left Analytics (7 cols) + Right Ledger & Budget (5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- LEFT COLUMN: Charts & Budget Tracking -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+
+          <!-- 1. Spending & Income Trend Chart -->
+          <section id="sec-trend" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="scroll-mt-24 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-body text-headline-sm text-light-on-surface">Xu hướng thu chi</h2>
+                <p id="trend-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Biến động chi tiêu &amp; thu nhập trong tuần</p>
+              </div>
+              <div class="inline-flex rounded border border-light-outline-variant bg-light-surface-container-low p-gutter-xs gap-gutter-xs" role="tablist" aria-label="Chế độ xem xu hướng">
+                <button type="button" data-trend-mode="weekly" role="tab" aria-selected="true" class="trend-mode-btn px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label bg-light-surface-container-lowest text-light-primary border border-light-outline-variant transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Trong tuần</span>
+                </button>
+                <button type="button" data-trend-mode="monthly" role="tab" aria-selected="false" class="trend-mode-btn px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface border border-transparent transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Trong tháng</span>
+                </button>
+                <button type="button" data-trend-mode="yearly" role="tab" aria-selected="false" class="trend-mode-btn px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label text-light-on-surface-variant hover:text-light-on-surface border border-transparent transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Trong năm</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Summary Metrics Strip -->
+            <div class="grid grid-cols-3 gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-sm">
+              <div class="flex flex-col">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Thu trung bình/kỳ</span>
+                <span id="trend-avg-inc" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">0 ₫</span>
+              </div>
+              <div class="flex flex-col border-l border-light-outline-variant pl-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Chi trung bình/kỳ</span>
+                <span id="trend-avg-exp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums">0 ₫</span>
+              </div>
+              <div class="flex flex-col border-l border-light-outline-variant pl-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Đỉnh chi tiêu</span>
+                <span id="trend-peak-exp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-tertiary tabular-nums">0 ₫</span>
+              </div>
+            </div>
+
+            <!-- Legend & Interactive Readout -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-3 h-3 rounded-sm bg-light-primary inline-block"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Chi tiêu</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-3 h-3 rounded-sm bg-success inline-block"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Thu nhập</span>
+                </span>
+                <span class="inline-flex items-center gap-gutter-xs">
+                  <span class="w-4 border-t-2 border-dashed border-warning inline-block"></span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">TB chi</span>
+                </span>
+              </div>
+              <span id="trend-hover-readout" data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Di chuột vào cột để xem chi tiết</span>
+            </div>
+
+            <!-- Inline SVG Bar Chart -->
+            <div class="w-full overflow-x-auto">
+              <div id="trend-chart-container" class="min-w-[520px] w-full"></div>
+            </div>
+          </section>
+
+          <!-- 2. Spending Structure (Donut + Category Breakdown) -->
+          <section id="sec-structure" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="scroll-mt-24 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-body text-headline-sm text-light-on-surface">Cơ cấu chi tiêu theo danh mục</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Nhấp vào một danh mục để lọc nhanh lịch sử chi tiêu bên phải</p>
+              </div>
+              <div class="flex items-center gap-gutter-xs">
+                <button id="clear-cat-filter-btn" type="button" hidden class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-label-md font-label text-light-primary hover:bg-light-surface-container-low">
+                  <span data-design-text-token="label-md">Bỏ lọc danh mục</span>
+                </button>
+                <button id="open-cat-modal-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-label-md font-label text-light-primary hover:bg-light-surface-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">add</span>
+                  <span data-design-text-token="label-md">Thêm danh mục</span>
+                </button>
+              </div>
+            </header>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+              <!-- Donut SVG -->
+              <div class="md:col-span-5 flex items-center justify-center relative">
+                <svg id="donut-chart-svg" viewBox="0 0 220 220" class="w-52 h-52" role="img" aria-label="Biểu đồ cơ cấu chi tiêu"></svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-gutter-md">
+                  <span id="donut-center-label" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Tổng chi</span>
+                  <span id="donut-center-total" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">0 ₫</span>
+                </div>
+              </div>
+
+              <!-- Category Breakdown List -->
+              <div id="category-breakdown-list" class="md:col-span-7 flex flex-col gap-gutter-xs"></div>
+            </div>
+          </section>
+
+          <!-- 3. Budget Tracking -->
+          <section id="sec-budget" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="scroll-mt-24 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-body text-headline-sm text-light-on-surface">Theo dõi ngân sách danh mục</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">So sánh chi tiêu thực tế với hạn mức tháng đã đặt (vạch cảnh báo 80%)</p>
+              </div>
+              <button id="toggle-budget-edit-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-outline-variant text-label-md font-label text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+                <span id="toggle-budget-edit-label" data-design-text-token="label-md">Chỉnh hạn mức</span>
+              </button>
+            </header>
+
+            <!-- Overall Budget Summary Strip -->
+            <div id="budget-overall-summary" class="p-gutter-sm rounded bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">shield</span>
+                <span id="budget-summary-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Tổng ngân sách: 0 ₫</span>
+              </div>
+              <span id="budget-summary-remaining" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Còn lại: 0 ₫</span>
+            </div>
+
+            <div id="budget-list" class="flex flex-col gap-gutter-md"></div>
+          </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN: AI Insights & Transaction Ledger (CRUD) -->
+        <aside class="lg:col-span-5 flex flex-col gap-gutter-md">
+          <!-- LLM Analysis Card -->
+          <section id="sec-ai" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="scroll-mt-24 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <span class="w-8 h-8 rounded bg-light-primary-container text-light-on-primary-container inline-flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+                </span>
+                <div class="min-w-0">
+                  <h2 data-design-text-token="headline-sm" class="font-body text-headline-sm text-light-on-surface">Trợ lý AI Phân tích</h2>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate">Nhận xét thông minh từ dữ liệu kỳ đang chọn</p>
+                </div>
+              </div>
+              <button id="ai-refresh-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-label-md font-label text-light-primary hover:bg-light-surface-container transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-md">Phân tích lại</span>
+              </button>
+            </header>
+
+            <div id="ai-insights-body" class="flex flex-col gap-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md"></div>
+
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <button type="button" data-ai-prompt="summary" class="ai-prompt-btn px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-sm font-label text-light-on-surface">Tóm tắt kỳ này</button>
+              <button type="button" data-ai-prompt="alerts" class="ai-prompt-btn px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-sm font-label text-light-on-surface">Cảnh báo vượt mức</button>
+              <button type="button" data-ai-prompt="tips" class="ai-prompt-btn px-gutter-sm py-gutter-xs rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container-low text-label-sm font-label text-light-on-surface">Gợi ý tiết kiệm</button>
+            </div>
+
+            <div id="ai-response-box" hidden class="p-gutter-sm rounded bg-light-secondary-container/40 border border-light-outline-variant text-body-sm font-body text-light-on-surface"></div>
+
+            <form id="ai-chat-form" class="flex items-center gap-gutter-xs">
+              <label for="ai-question-input" class="sr-only">Hỏi trợ lý AI về chi tiêu</label>
+              <input id="ai-question-input" type="text" placeholder="Hỏi AI về chi tiêu, ngân sách, xu hướng..." class="flex-1 px-gutter-md py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              <button type="submit" aria-label="Gửi câu hỏi cho AI" class="px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-primary-container inline-flex items-center gap-gutter-xs font-label text-label-md shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                <span>Hỏi AI</span>
+              </button>
+            </form>
+          </section>
+
+          <section id="sec-ledger" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="scroll-mt-24 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-body text-headline-sm text-light-on-surface">Lịch sử chi tiêu</h2>
+                <p id="ledger-count-label" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Hiển thị 0 giao dịch</p>
+              </div>
+              <button id="ledger-quick-add-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low border border-light-outline-variant text-label-md font-label text-light-primary hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">Ghi nhận mới</span>
+              </button>
+            </header>
+
+            <!-- Search & Filters -->
+            <div class="flex flex-col gap-gutter-sm bg-light-surface-container-low p-gutter-sm rounded border border-light-outline-variant">
+              <div class="relative flex items-center">
+                <span aria-hidden="true" class="material-symbols-outlined text-title-md text-light-on-surface-variant absolute left-gutter-sm pointer-events-none">search</span>
+                <label for="search-input" class="sr-only">Tìm kiếm giao dịch</label>
+                <input id="search-input" type="search" placeholder="Tìm theo mô tả hoặc dự án..." class="w-full pl-gutter-xl pr-gutter-sm py-gutter-xs rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <!-- Type Filter Chips -->
+                <div class="flex items-center gap-gutter-xs" role="group" aria-label="Lọc loại giao dịch">
+                  <button type="button" data-type-filter="all" class="type-filter-btn px-gutter-sm py-gutter-xs rounded text-label-md font-label bg-light-primary text-light-on-primary border border-light-primary">Tất cả</button>
+                  <button type="button" data-type-filter="expense" class="type-filter-btn px-gutter-sm py-gutter-xs rounded text-label-md font-label bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-on-surface">Chi tiêu</button>
+                  <button type="button" data-type-filter="income" class="type-filter-btn px-gutter-sm py-gutter-xs rounded text-label-md font-label bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-on-surface">Thu nhập</button>
+                </div>
+
+                <!-- Category & Sort Selects -->
+                <div class="flex items-center gap-gutter-xs">
+                  <label for="category-filter-select" class="sr-only">Lọc theo danh mục</label>
+                  <select id="category-filter-select" class="rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm font-label text-light-on-surface py-gutter-xs pl-gutter-sm pr-gutter-lg focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="all">Mọi danh mục</option>
+                  </select>
+                  <label for="sort-select" class="sr-only">Sắp xếp giao dịch</label>
+                  <select id="sort-select" class="rounded bg-light-surface-container-lowest border border-light-outline-variant text-label-sm font-label text-light-on-surface py-gutter-xs pl-gutter-sm pr-gutter-lg focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option value="date-desc">Mới nhất</option>
+                    <option value="amount-desc">Lớn nhất</option>
+                    <option value="amount-asc">Nhỏ nhất</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Filtered Totals Strip -->
+              <div class="flex items-center justify-between pt-gutter-xs border-t border-light-outline-variant">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Tổng theo bộ lọc:</span>
+                <div class="flex items-center gap-gutter-md">
+                  <span id="ledger-filtered-inc" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">+0 ₫</span>
+                  <span id="ledger-filtered-exp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-tertiary tabular-nums">-0 ₫</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transaction Table / List -->
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="w-full border border-light-outline-variant rounded overflow-hidden">
+              <div id="transaction-list" class="divide-y divide-light-outline-variant max-h-[720px] overflow-y-auto"></div>
+              <div id="transaction-empty" hidden class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-headline-lg text-light-on-surface-variant" aria-hidden="true">receipt_long</span>
+                <p data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Chưa có giao dịch phù hợp</p>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Thử thay đổi bộ lọc hoặc ghi nhận khoản thu chi mới.</p>
+                <button id="reset-filters-btn" type="button" class="px-gutter-md py-gutter-xs rounded border border-light-outline-variant text-label-md font-label text-light-primary hover:bg-light-surface-container-low">
+                  <span data-design-text-token="label-md">Đặt lại bộ lọc</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-over Drawer for Add / Edit Transaction (CRUD) -->
+  <div id="tx-drawer-backdrop" hidden class="fixed inset-0 z-40 bg-light-on-surface/35 flex justify-end">
+    <div id="tx-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="w-full max-w-md bg-light-surface-container-lowest border-l border-light-outline-variant min-h-screen flex flex-col justify-between shadow-lg">
+      <form id="tx-form" class="flex flex-col flex-1 justify-between">
+        <div class="p-gutter-lg flex flex-col gap-gutter-lg">
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-md border-b border-light-outline-variant">
+            <div>
+              <h2 id="drawer-title" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Thêm giao dịch mới</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ghi nhận khoản thu hoặc chi vào sổ cái</p>
+            </div>
+            <button id="close-drawer-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Đóng ngăn kéo" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">close</span>
+            </button>
+          </header>
+
+          <input type="hidden" id="tx-id-input">
+
+          <!-- Type Switch -->
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Loại giao dịch</span>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" id="form-type-expense" class="py-gutter-sm px-gutter-md rounded border font-label text-label-lg flex items-center justify-center gap-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-light-tertiary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_upward</span>
+                <span>Chi tiêu</span>
+              </button>
+              <button type="button" id="form-type-income" class="py-gutter-sm px-gutter-md rounded border font-label text-label-lg flex items-center justify-center gap-gutter-xs bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_downward</span>
+                <span>Thu nhập</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Amount -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Số tiền (VND)</span>
+            <input id="tx-amount-input" type="number" min="1000" step="1000" required placeholder="Ví dụ: 150000" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+
+          <!-- Category -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <label for="tx-category-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Danh mục</label>
+              <button id="drawer-add-cat-btn" type="button" class="inline-flex items-center gap-gutter-xs text-label-sm font-label text-light-primary hover:underline">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">add</span>
+                <span>Tạo danh mục mới</span>
+              </button>
+            </div>
+            <select id="tx-category-input" required class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none"></select>
+          </div>
+
+          <!-- Date -->
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Ngày giao dịch</span>
+            <input id="tx-date-input" type="date" required class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+
+          <!-- Description -->
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Mô tả / Nội dung</span>
+            <input id="tx-desc-input" type="text" required placeholder="Ví dụ: Ăn trưa cùng khách hàng" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+
+          <!-- Project / Note -->
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Dự án hoặc ghi chú (tùy chọn)</span>
+            <input id="tx-note-input" type="text" placeholder="Ví dụ: Dự án Website KiotViet" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+        </div>
+
+        <footer class="p-gutter-lg border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-between gap-gutter-sm">
+          <button id="drawer-delete-btn" type="button" hidden class="px-gutter-md py-gutter-sm rounded bg-light-error text-light-on-error border border-light-error font-label text-label-lg hover:opacity-90">
+            <span data-design-text-token="label-lg">Xóa</span>
+          </button>
+          <div class="flex items-center gap-gutter-sm ml-auto">
+            <button id="drawer-cancel-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container">
+              <span data-design-text-token="label-lg">Hủy bỏ</span>
+            </button>
+            <button id="drawer-submit-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary font-label text-label-lg hover:bg-light-primary-container">
+              <span data-design-text-token="label-lg">Lưu giao dịch</span>
+            </button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Custom Category -->
+  <div id="category-modal-backdrop" hidden class="fixed inset-0 z-50 bg-light-on-surface/40 flex items-center justify-center p-gutter-md">
+    <div role="dialog" aria-modal="true" aria-labelledby="cat-modal-title" class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-lg flex flex-col">
+      <form id="category-form" class="flex flex-col">
+        <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+          <div>
+            <h2 id="cat-modal-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Thêm danh mục tùy ý</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Tạo danh mục thu hoặc chi mới cho sổ của bạn</p>
+          </div>
+          <button id="close-cat-modal-btn" type="button" aria-label="Đóng hộp thoại" class="w-8 h-8 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Loại danh mục</span>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <button type="button" id="cat-type-expense" class="py-gutter-xs px-gutter-sm rounded border font-label text-label-md bg-light-tertiary-container text-light-on-tertiary-container border-light-tertiary">Chi tiêu</button>
+              <button type="button" id="cat-type-income" class="py-gutter-xs px-gutter-sm rounded border font-label text-label-md bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant">Thu nhập</button>
+            </div>
+          </div>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Tên danh mục</span>
+            <input id="cat-name-input" type="text" required placeholder="Ví dụ: Đầu tư, Học tập, Thú cưng..." class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Biểu tượng</span>
+            <div id="cat-icon-picker" class="grid grid-cols-6 gap-gutter-xs"></div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Màu nhận diện</span>
+            <div id="cat-color-picker" class="flex items-center gap-gutter-sm"></div>
+          </div>
+
+          <label id="cat-budget-wrap" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Hạn mức ngân sách tháng (VND)</span>
+            <input id="cat-budget-input" type="number" min="100000" step="100000" value="1500000" class="w-full px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest border border-light-outline-variant font-mono text-mono-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+          </label>
+        </div>
+
+        <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant bg-light-surface-container-low flex items-center justify-end gap-gutter-sm">
+          <button id="cancel-cat-modal-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container">Hủy</button>
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-light-primary text-light-on-primary border border-light-primary font-label text-label-md hover:bg-light-primary-container">Lưu danh mục</button>
+        </footer>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'so_chi_tieu_state_v1';
+
+      let EXPENSE_CATEGORIES = [
+        { id: 'food', name: 'Ăn uống & Cà phê', icon: 'restaurant', colorClass: 'text-light-primary', bgClass: 'bg-light-primary', hex: '#0037B0' },
+        { id: 'housing', name: 'Nhà cửa & Tiện ích', icon: 'home', colorClass: 'text-light-secondary', bgClass: 'bg-light-secondary', hex: '#4D5B94' },
+        { id: 'transport', name: 'Di chuyển & Xăng xe', icon: 'directions_car', colorClass: 'text-warning', bgClass: 'bg-warning', hex: '#B45309' },
+        { id: 'tools', name: 'Thiết bị & Phần mềm', icon: 'laptop_mac', colorClass: 'text-success', bgClass: 'bg-success', hex: '#15803D' },
+        { id: 'lifestyle', name: 'Giải trí & Sức khỏe', icon: 'favorite', colorClass: 'text-accent', bgClass: 'bg-accent', hex: '#E11D48' }
+      ];
+
+      let INCOME_CATEGORIES = [
+        { id: 'freelance', name: 'Hợp đồng Freelance', icon: 'work', colorClass: 'text-success', bgClass: 'bg-success', hex: '#15803D' },
+        { id: 'salary', name: 'Thu nhập cố định', icon: 'payments', colorClass: 'text-light-primary', bgClass: 'bg-light-primary', hex: '#0037B0' },
+        { id: 'other_in', name: 'Thưởng & Hoàn tiền', icon: 'savings', colorClass: 'text-light-secondary', bgClass: 'bg-light-secondary', hex: '#4D5B94' }
+      ];
+
+      const DEFAULT_BUDGETS = {
+        food: 4500000,
+        housing: 6200000,
+        transport: 1800000,
+        tools: 2500000,
+        lifestyle: 2000000
+      };
+
+      const DEFAULT_TRANSACTIONS = [
+        // Tháng 12/2026
+        { id: 'tx1', type: 'income', category: 'freelance', amount: 18500000, date: '2026-12-02', desc: 'Tạm ứng thiết kế App FinTech', note: 'Dự án FinTech' },
+        { id: 'tx2', type: 'expense', category: 'housing', amount: 5500000, date: '2026-12-03', desc: 'Tiền thuê căn hộ studio', note: 'Cố định hàng tháng' },
+        { id: 'tx3', type: 'expense', category: 'housing', amount: 780000, date: '2026-12-04', desc: 'Điện, nước & Internet cáp quang', note: '' },
+        { id: 'tx4', type: 'expense', category: 'tools', amount: 1190000, date: '2026-12-05', desc: 'Gia hạn Figma Professional & Adobe', note: 'Chi phí công việc' },
+        { id: 'tx5', type: 'expense', category: 'food', amount: 420000, date: '2026-12-06', desc: 'Đi siêu thị thực phẩm tuần 1', note: '' },
+        { id: 'tx6', type: 'expense', category: 'transport', amount: 350000, date: '2026-12-07', desc: 'Đổ xăng & gửi xe tuần', note: '' },
+        { id: 'tx7', type: 'income', category: 'freelance', amount: 11200000, date: '2026-12-09', desc: 'Nghiệm thu Landing Page B2B', note: 'Dự án SaaS' },
+        { id: 'tx8', type: 'expense', category: 'food', amount: 1650000, date: '2026-12-10', desc: 'Ăn uống & tiếp khách tuần 2', note: '' },
+        { id: 'tx9', type: 'expense', category: 'lifestyle', amount: 1450000, date: '2026-12-11', desc: 'Gói tập gym & khám nha khoa', note: '' },
+        { id: 'tx10', type: 'expense', category: 'tools', amount: 1680000, date: '2026-12-12', desc: 'Mua bàn phím cơ & cáp Thunderbolt', note: 'Nâng cấp góc làm việc' },
+        { id: 'tx11', type: 'expense', category: 'food', amount: 1890000, date: '2026-12-13', desc: 'Cà phê làm việc & ăn tối cuối tuần', note: '' },
+        { id: 'tx12', type: 'expense', category: 'transport', amount: 1120000, date: '2026-12-13', desc: 'Grab đi họp khách hàng & bảo dưỡng xe', note: '' },
+        { id: 'tx13', type: 'expense', category: 'lifestyle', amount: 720000, date: '2026-12-13', desc: 'Mua sách thiết kế & vé xem phim', note: '' },
+
+        // Tháng 11/2026
+        { id: 'tx14', type: 'income', category: 'freelance', amount: 24000000, date: '2026-11-05', desc: 'Thiết kế hệ thống UI E-commerce', note: 'Dự án Retail' },
+        { id: 'tx15', type: 'expense', category: 'housing', amount: 6150000, date: '2026-11-03', desc: 'Thuê nhà + điện nước tháng 11', note: '' },
+        { id: 'tx16', type: 'expense', category: 'food', amount: 4100000, date: '2026-11-14', desc: 'Ăn uống & cà phê tháng 11', note: '' },
+        { id: 'tx17', type: 'expense', category: 'transport', amount: 1400000, date: '2026-11-18', desc: 'Di chuyển nội thành', note: '' },
+        { id: 'tx18', type: 'expense', category: 'tools', amount: 1200000, date: '2026-11-20', desc: 'Tên miền & hosting cá nhân', note: '' },
+        { id: 'tx19', type: 'expense', category: 'lifestyle', amount: 1850000, date: '2026-11-25', desc: 'Du lịch ngắn ngày Đà Lạt', note: '' },
+
+        // Tháng 10/2026
+        { id: 'tx20', type: 'income', category: 'freelance', amount: 21500000, date: '2026-10-08', desc: 'Tư vấn UX & Prototype', note: 'Dự án EduTech' },
+        { id: 'tx21', type: 'expense', category: 'housing', amount: 6100000, date: '2026-10-03', desc: 'Thuê nhà & tiện ích tháng 10', note: '' },
+        { id: 'tx22', type: 'expense', category: 'food', amount: 3950000, date: '2026-10-15', desc: 'Ăn uống sinh hoạt tháng 10', note: '' },
+        { id: 'tx23', type: 'expense', category: 'transport', amount: 1350000, date: '2026-10-21', desc: 'Xăng xe & gửi xe', note: '' },
+        { id: 'tx24', type: 'expense', category: 'tools', amount: 950000, date: '2026-10-24', desc: 'Phần mềm bản quyền', note: '' },
+        { id: 'tx25', type: 'expense', category: 'lifestyle', amount: 1600000, date: '2026-10-28', desc: 'Thể thao & giải trí', note: '' },
+
+        // Tháng 7-9/2026 (cho biểu đồ 6 tháng)
+        { id: 'tx26', type: 'income', category: 'freelance', amount: 26800000, date: '2026-09-10', desc: 'Hợp đồng thiết kế Portal', note: '' },
+        { id: 'tx27', type: 'expense', category: 'food', amount: 13200000, date: '2026-09-18', desc: 'Tổng chi sinh hoạt tháng 9', note: '' },
+        { id: 'tx28', type: 'income', category: 'freelance', amount: 19200000, date: '2026-08-12', desc: 'Thiết kế nhận diện thương hiệu', note: '' },
+        { id: 'tx29', type: 'expense', category: 'housing', amount: 12400000, date: '2026-08-19', desc: 'Tổng chi sinh hoạt tháng 8', note: '' },
+        { id: 'tx30', type: 'income', category: 'salary', amount: 22000000, date: '2026-07-15', desc: 'Thu nhập dự án tháng 7', note: '' },
+        { id: 'tx31', type: 'expense', category: 'housing', amount: 14100000, date: '2026-07-22', desc: 'Tổng chi sinh hoạt tháng 7', note: '' }
+      ];
+
+      let state = {
+        period: '2026-12',
+        trendMode: 'weekly',
+        search: '',
+        typeFilter: 'all',
+        categoryFilter: 'all',
+        sortBy: 'date-desc',
+        budgetEditMode: false,
+        transactions: DEFAULT_TRANSACTIONS,
+        budgets: DEFAULT_BUDGETS
+      };
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.transactions && Array.isArray(parsed.transactions)) {
+            state.transactions = parsed.transactions;
+          }
+          if (parsed.budgets) {
+            state.budgets = Object.assign({}, DEFAULT_BUDGETS, parsed.budgets);
+          }
+          if (Array.isArray(parsed.customExpenseCats)) {
+            parsed.customExpenseCats.forEach(c => {
+              if (!EXPENSE_CATEGORIES.some(x => x.id === c.id)) EXPENSE_CATEGORIES.push(c);
+            });
+          }
+          if (Array.isArray(parsed.customIncomeCats)) {
+            parsed.customIncomeCats.forEach(c => {
+              if (!INCOME_CATEGORIES.some(x => x.id === c.id)) INCOME_CATEGORIES.push(c);
+            });
+          }
+        }
+      } catch (e) {}
+
+      function persistState() {
+        try {
+          const defaultExpIds = new Set(['food', 'housing', 'transport', 'tools', 'lifestyle']);
+          const defaultIncIds = new Set(['freelance', 'salary', 'other_in']);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            transactions: state.transactions,
+            budgets: state.budgets,
+            customExpenseCats: EXPENSE_CATEGORIES.filter(c => !defaultExpIds.has(c.id)),
+            customIncomeCats: INCOME_CATEGORIES.filter(c => !defaultIncIds.has(c.id))
+          }));
+        } catch (e) {}
+      }
+
+      function formatVND(amount) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(amount)) + ' ₫';
+      }
+
+      function formatShortVND(amount) {
+        if (amount >= 1000000) {
+          return (amount / 1000000).toFixed(1).replace('.0', '') + 'tr';
+        }
+        if (amount >= 1000) {
+          return Math.round(amount / 1000) + 'k';
+        }
+        return String(amount);
+      }
+
+      function formatDateVN(isoDate) {
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return parts[2] + '/' + parts[1] + '/' + parts[0];
+      }
+
+      function getCategoryMeta(id) {
+        return EXPENSE_CATEGORIES.concat(INCOME_CATEGORIES).find(c => c.id === id) || {
+          id: id,
+          name: 'Khác',
+          icon: 'receipt',
+          colorClass: 'text-light-on-surface-variant',
+          bgClass: 'bg-light-outline',
+          hex: '#747686'
+        };
+      }
+
+      function getPeriodTransactions() {
+        return state.transactions.filter(tx => {
+          if (state.period === 'Q4-2026') {
+            return tx.date >= '2026-10-01' && tx.date <= '2026-12-31';
+          }
+          if (state.period.length === 10) {
+            return tx.date === state.period;
+          }
+          return tx.date.startsWith(state.period);
+        });
+      }
+
+      function getPreviousPeriodTransactions() {
+        const prevMap = { '2026-12': '2026-11', '2026-11': '2026-10', '2026-10': '2026-09' };
+        const prev = prevMap[state.period];
+        if (!prev) return [];
+        return state.transactions.filter(tx => tx.date.startsWith(prev));
+      }
+
+      function renderKPIs(periodTxs) {
+        const incomes = periodTxs.filter(t => t.type === 'income');
+        const expenses = periodTxs.filter(t => t.type === 'expense');
+
+        const totalIncome = incomes.reduce((s, t) => s + t.amount, 0);
+        const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
+        const net = totalIncome - totalExpense;
+        const savingsRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
+
+        const prevTxs = getPreviousPeriodTransactions();
+        const prevIncome = prevTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const prevExpense = prevTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        const incDelta = prevIncome > 0 ? Math.round(((totalIncome - prevIncome) / prevIncome) * 100) : 0;
+        const expDelta = prevExpense > 0 ? Math.round(((totalExpense - prevExpense) / prevExpense) * 100) : 0;
+
+        const daysInPeriod = state.period.length === 10 ? 1 : (state.period === 'Q4-2026' ? 92 : (state.period === '2026-12' ? 13 : 30));
+        const avgDaily = Math.round(totalExpense / Math.max(1, daysInPeriod));
+
+        const totalBudget = Object.values(state.budgets).reduce((s, v) => s + v, 0) * (state.period === 'Q4-2026' ? 3 : 1);
+        const budgetPct = totalBudget > 0 ? Math.round((totalExpense / totalBudget) * 100) : 0;
+
+        document.getElementById('kpi-income-value').textContent = formatVND(totalIncome);
+        document.getElementById('kpi-income-count').textContent = incomes.length + ' khoản';
+        document.getElementById('kpi-income-delta').textContent = prevIncome > 0 ? ((incDelta >= 0 ? '+' : '') + incDelta + '% vs kỳ trước') : 'Kỳ quý';
+
+        document.getElementById('kpi-expense-value').textContent = formatVND(totalExpense);
+        document.getElementById('kpi-expense-count').textContent = expenses.length + ' khoản';
+        document.getElementById('kpi-expense-sub').textContent = 'TB ' + formatVND(avgDaily) + '/ngày';
+        document.getElementById('kpi-expense-delta').textContent = prevExpense > 0 ? ((expDelta >= 0 ? '+' : '') + expDelta + '% vs kỳ trước') : 'Kỳ quý';
+
+        document.getElementById('kpi-net-value').textContent = (net >= 0 ? '+' : '') + formatVND(net);
+        document.getElementById('kpi-savings-rate').textContent = 'Tiết kiệm ' + Math.max(0, savingsRate) + '%';
+        document.getElementById('kpi-budget-status').textContent = 'Đã dùng ' + budgetPct + '% tổng ngân sách kỳ này';
+        const barEl = document.getElementById('kpi-budget-bar');
+        barEl.style.width = Math.min(100, budgetPct) + '%';
+        barEl.className = 'h-full rounded-full transition-all duration-state-change ' + (budgetPct > 100 ? 'bg-light-error' : (budgetPct >= 80 ? 'bg-warning' : 'bg-light-primary'));
+      }
+
+      function renderTrendChart(periodTxs) {
+        const container = document.getElementById('trend-chart-container');
+        const readout = document.getElementById('trend-hover-readout');
+        const subtitle = document.getElementById('trend-subtitle');
+
+        let buckets = [];
+        if (state.trendMode === 'weekly') {
+          subtitle.textContent = 'Biến động chi tiêu & thu nhập trong tuần (07/12 – 13/12/2026)';
+          const weekDates = [
+            { date: '2026-12-07', label: 'T2 (07/12)' },
+            { date: '2026-12-08', label: 'T3 (08/12)' },
+            { date: '2026-12-09', label: 'T4 (09/12)' },
+            { date: '2026-12-10', label: 'T5 (10/12)' },
+            { date: '2026-12-11', label: 'T6 (11/12)' },
+            { date: '2026-12-12', label: 'T7 (12/12)' },
+            { date: '2026-12-13', label: 'CN (13/12)' }
+          ];
+          buckets = weekDates.map(wd => {
+            const dTxs = state.transactions.filter(t => t.date === wd.date);
+            return {
+              label: wd.label.split(' ')[0],
+              fullLabel: wd.label,
+              income: dTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0),
+              expense: dTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
+            };
+          });
+        } else if (state.trendMode === 'monthly') {
+          const targetMonth = state.period === 'Q4-2026' ? '2026-12' : state.period.slice(0, 7);
+          const monthTxs = state.transactions.filter(tx => tx.date.startsWith(targetMonth));
+          const p = targetMonth.split('-');
+          subtitle.textContent = 'Biến động chi tiêu & thu nhập trong Tháng ' + Number(p[1]) + '/' + p[0];
+          const weeks = [
+            { label: 'Tuần 1', fullLabel: 'Tuần 1 (01–07/' + p[1] + ')', min: 1, max: 7, income: 0, expense: 0 },
+            { label: 'Tuần 2', fullLabel: 'Tuần 2 (08–14/' + p[1] + ')', min: 8, max: 14, income: 0, expense: 0 },
+            { label: 'Tuần 3', fullLabel: 'Tuần 3 (15–21/' + p[1] + ')', min: 15, max: 21, income: 0, expense: 0 },
+            { label: 'Tuần 4', fullLabel: 'Tuần 4 (22–31/' + p[1] + ')', min: 22, max: 31, income: 0, expense: 0 }
+          ];
+          monthTxs.forEach(tx => {
+            const day = Number(tx.date.slice(8, 10));
+            const w = weeks.find(wk => day >= wk.min && day <= wk.max);
+            if (!w) return;
+            if (tx.type === 'income') w.income += tx.amount;
+            else w.expense += tx.amount;
+          });
+          buckets = weeks;
+        } else {
+          subtitle.textContent = 'Biến động chi tiêu & thu nhập trong năm 2026 (Tháng 07 – 12)';
+          const months = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
+          buckets = months.map(m => {
+            const mTxs = state.transactions.filter(t => t.date.startsWith(m));
+            return {
+              label: 'T' + m.slice(5, 7),
+              fullLabel: 'Tháng ' + m.slice(5, 7) + '/2026',
+              income: mTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0),
+              expense: mTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0)
+            };
+          });
+        }
+
+        if (buckets.length === 0) {
+          document.getElementById('trend-avg-inc').textContent = '0 ₫';
+          document.getElementById('trend-avg-exp').textContent = '0 ₫';
+          document.getElementById('trend-peak-exp').textContent = '0 ₫';
+          container.innerHTML = '<div class="py-gutter-xl text-center text-body-sm text-light-on-surface-variant">Chưa có dữ liệu biểu đồ cho kỳ này.</div>';
+          return;
+        }
+
+        const avgInc = Math.round(buckets.reduce((s, b) => s + b.income, 0) / buckets.length);
+        const avgExp = Math.round(buckets.reduce((s, b) => s + b.expense, 0) / buckets.length);
+        const peakExp = Math.max(...buckets.map(b => b.expense));
+        document.getElementById('trend-avg-inc').textContent = formatVND(avgInc);
+        document.getElementById('trend-avg-exp').textContent = formatVND(avgExp);
+        document.getElementById('trend-peak-exp').textContent = formatVND(peakExp);
+
+        const maxVal = Math.max(1000000, ...buckets.map(b => Math.max(b.income, b.expense)));
+        const width = 620;
+        const height = 215;
+        const padLeft = 48;
+        const padBottom = 28;
+        const padTop = 14;
+        const plotW = width - padLeft - 12;
+        const plotH = height - padBottom - padTop;
+        const groupW = plotW / buckets.length;
+        const barW = Math.min(20, Math.max(8, groupW * 0.32));
+
+        let svg = '<svg viewBox="0 0 ' + width + ' ' + height + '" class="w-full h-52 overflow-visible">';
+
+        // Horizontal grid lines (4 steps)
+        for (let i = 0; i <= 4; i++) {
+          const y = padTop + plotH - (plotH * i) / 4;
+          const val = (maxVal * i) / 4;
+          svg += '<line x1="' + padLeft + '" y1="' + y + '" x2="' + (width - 8) + '" y2="' + y + '" stroke="#C4C5D7" stroke-dasharray="3 3" stroke-width="1" />';
+          svg += '<text x="' + (padLeft - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="#434655" font-family="JetBrains Mono, monospace" font-size="10">' + formatShortVND(val) + '</text>';
+        }
+
+        // Average expense reference line
+        if (avgExp > 0) {
+          const avgY = padTop + plotH - (avgExp / maxVal) * plotH;
+          svg += '<line x1="' + padLeft + '" y1="' + avgY + '" x2="' + (width - 8) + '" y2="' + avgY + '" stroke="#B45309" stroke-dasharray="5 3" stroke-width="1.5" />';
+        }
+
+        // Bars
+        buckets.forEach((b, idx) => {
+          const cx = padLeft + idx * groupW + groupW / 2;
+          const expH = (b.expense / maxVal) * plotH;
+          const incH = (b.income / maxVal) * plotH;
+
+          const expY = padTop + plotH - expH;
+          const incY = padTop + plotH - incH;
+
+          svg += '<g class="trend-bar-group cursor-pointer" data-label="' + b.fullLabel + '" data-inc="' + b.income + '" data-exp="' + b.expense + '">';
+          svg += '<rect x="' + (cx - barW - 6) + '" y="' + padTop + '" width="' + (barW * 2 + 12) + '" height="' + plotH + '" rx="4" fill="transparent" class="hover:fill-light-surface-container-low" />';
+          svg += '<rect x="' + (cx - barW - 2) + '" y="' + expY + '" width="' + barW + '" height="' + Math.max(2, expH) + '" rx="3" fill="#0037B0" opacity="0.92" />';
+          svg += '<rect x="' + (cx + 2) + '" y="' + incY + '" width="' + barW + '" height="' + Math.max(2, incH) + '" rx="3" fill="#15803D" opacity="0.92" />';
+          svg += '<text x="' + cx + '" y="' + (height - 8) + '" text-anchor="middle" fill="#434655" font-family="JetBrains Mono, monospace" font-size="10">' + b.label + '</text>';
+          svg += '</g>';
+        });
+
+        svg += '</svg>';
+        container.innerHTML = svg;
+
+        container.querySelectorAll('.trend-bar-group').forEach(g => {
+          g.addEventListener('mouseenter', function () {
+            const lbl = this.getAttribute('data-label');
+            const inc = Number(this.getAttribute('data-inc'));
+            const exp = Number(this.getAttribute('data-exp'));
+            readout.textContent = lbl + ' · Thu ' + formatVND(inc) + ' · Chi ' + formatVND(exp);
+          });
+        });
+      }
+
+      function renderDonutAndCategories(periodTxs) {
+        const expenses = periodTxs.filter(t => t.type === 'expense');
+        const totalExpense = expenses.reduce((s, t) => s + t.amount, 0);
+        const centerLbl = document.getElementById('donut-center-label');
+        const activeMeta = state.categoryFilter !== 'all' ? EXPENSE_CATEGORIES.find(c => c.id === state.categoryFilter) : null;
+        centerLbl.textContent = activeMeta ? activeMeta.name : 'Tổng chi';
+        const displayTotal = activeMeta
+          ? expenses.filter(t => t.category === activeMeta.id).reduce((s, t) => s + t.amount, 0)
+          : totalExpense;
+        document.getElementById('donut-center-total').textContent = formatShortVND(displayTotal) + ' ₫';
+
+        const totalsByCat = {};
+        const countsByCat = {};
+        EXPENSE_CATEGORIES.forEach(c => { totalsByCat[c.id] = 0; countsByCat[c.id] = 0; });
+        expenses.forEach(t => {
+          totalsByCat[t.category] = (totalsByCat[t.category] || 0) + t.amount;
+          countsByCat[t.category] = (countsByCat[t.category] || 0) + 1;
+        });
+
+        const sortedCats = EXPENSE_CATEGORIES.map(c => ({
+          ...c,
+          amount: totalsByCat[c.id] || 0,
+          count: countsByCat[c.id] || 0,
+          pct: totalExpense > 0 ? Math.round(((totalsByCat[c.id] || 0) / totalExpense) * 100) : 0
+        })).sort((a, b) => b.amount - a.amount);
+
+        // Render Donut SVG
+        const svg = document.getElementById('donut-chart-svg');
+        const cx = 110, cy = 110, r = 78;
+        const circumference = 2 * Math.PI * r;
+        let offset = 0;
+        let circles = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#E8ECF5" stroke-width="24" />';
+
+        if (totalExpense > 0) {
+          sortedCats.forEach(c => {
+            if (c.amount <= 0) return;
+            const frac = c.amount / totalExpense;
+            const dash = frac * circumference;
+            const isSelected = state.categoryFilter === c.id;
+            circles += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="' + c.hex + '" stroke-width="' + (isSelected ? 28 : 24) + '" stroke-dasharray="' + dash + ' ' + circumference + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')" class="cursor-pointer transition-opacity duration-state-change" opacity="' + (state.categoryFilter !== 'all' && !isSelected ? '0.35' : '1') + '" data-cat-click="' + c.id + '" />';
+            offset += dash;
+          });
+        }
+        svg.innerHTML = circles;
+
+        // Render Category List with icon, tx count, and mini proportional bar
+        const listEl = document.getElementById('category-breakdown-list');
+        listEl.innerHTML = sortedCats.map(c => {
+          const active = state.categoryFilter === c.id;
+          return (
+            '<button type="button" data-cat-click="' + c.id + '" class="w-full flex flex-col gap-gutter-xs px-gutter-sm py-gutter-sm rounded border text-left transition-colors duration-state-change ' +
+            (active ? 'bg-light-surface-container-low border-light-primary' : 'bg-light-surface-container-lowest border-light-outline-variant hover:bg-light-surface-container-low') + '">' +
+              '<div class="w-full flex items-center justify-between gap-gutter-sm">' +
+                '<div class="flex items-center gap-gutter-sm min-w-0">' +
+                  '<span class="w-6 h-6 rounded bg-light-surface-container flex items-center justify-center shrink-0">' +
+                    '<span class="material-symbols-outlined text-body-md ' + c.colorClass + '" aria-hidden="true">' + c.icon + '</span>' +
+                  '</span>' +
+                  '<div class="min-w-0">' +
+                    '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface truncate">' + c.name + '</p>' +
+                    '<p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">' + c.count + ' giao dịch</p>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="flex items-center gap-gutter-sm shrink-0">' +
+                  '<span data-design-text-token="mono-sm" class="px-gutter-xs py-gutter-xs rounded bg-light-surface-container font-mono text-mono-sm text-light-on-surface-variant tabular-nums">' + c.pct + '%</span>' +
+                  '<span data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">' + formatVND(c.amount) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="w-full h-1 rounded-full bg-light-surface-container overflow-hidden">' +
+                '<div class="h-full rounded-full" style="width:' + c.pct + '%;background-color:' + c.hex + '"></div>' +
+              '</div>' +
+            '</button>'
+          );
+        }).join('');
+
+        document.getElementById('clear-cat-filter-btn').hidden = state.categoryFilter === 'all';
+
+        document.querySelectorAll('[data-cat-click]').forEach(el => {
+          el.addEventListener('click', function () {
+            const catId = this.getAttribute('data-cat-click');
+            state.categoryFilter = state.categoryFilter === catId ? 'all' : catId;
+            document.getElementById('category-filter-select').value = state.categoryFilter;
+            renderAll();
+          });
+        });
+      }
+
+      function renderBudgets(periodTxs) {
+        const container = document.getElementById('budget-list');
+        const multiplier = state.period === 'Q4-2026' ? 3 : 1;
+        const expenses = periodTxs.filter(t => t.type === 'expense');
+
+        let totalLimit = 0;
+        let totalSpent = 0;
+        EXPENSE_CATEGORIES.forEach(c => {
+          totalLimit += (state.budgets[c.id] || 1000000) * multiplier;
+          totalSpent += expenses.filter(t => t.category === c.id).reduce((s, t) => s + t.amount, 0);
+        });
+        const totalDiff = totalLimit - totalSpent;
+        document.getElementById('budget-summary-text').textContent = 'Đã dùng ' + formatVND(totalSpent) + ' / ' + formatVND(totalLimit);
+        const remEl = document.getElementById('budget-summary-remaining');
+        remEl.textContent = totalDiff >= 0 ? ('Còn lại: ' + formatVND(totalDiff)) : ('Vượt tổng: ' + formatVND(Math.abs(totalDiff)));
+        remEl.className = 'font-mono text-mono-sm tabular-nums ' + (totalDiff >= 0 ? 'text-success' : 'text-light-error');
+
+        container.innerHTML = EXPENSE_CATEGORIES.map(c => {
+          const spent = expenses.filter(t => t.category === c.id).reduce((s, t) => s + t.amount, 0);
+          const limit = (state.budgets[c.id] || 1000000) * multiplier;
+          const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+          const barPct = Math.min(100, pct);
+          const diff = limit - spent;
+
+          let badgeHtml = '';
+          let barColorClass = 'bg-light-primary';
+          if (pct > 100) {
+            badgeHtml = '<span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container border border-light-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Vượt ' + (pct - 100) + '%</span></span>';
+            barColorClass = 'bg-light-error';
+          } else if (pct >= 80) {
+            badgeHtml = '<span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container border border-light-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">Sắp chạm ngưỡng</span></span>';
+            barColorClass = 'bg-warning';
+          } else {
+            badgeHtml = '<span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-success-container text-on-success-container border border-light-outline-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm">An toàn (' + pct + '%)</span></span>';
+            barColorClass = 'bg-success';
+          }
+
+          const diffText = diff >= 0
+            ? '<span class="text-success">Còn ' + formatVND(diff) + '</span>'
+            : '<span class="text-light-error">Vượt ' + formatVND(Math.abs(diff)) + '</span>';
+
+          const editInputHtml = state.budgetEditMode
+            ? '<div class="flex items-center gap-gutter-xs mt-gutter-xs"><span class="text-body-sm text-light-on-surface-variant">Hạn mức tháng:</span><input type="number" step="100000" min="100000" data-budget-input="' + c.id + '" value="' + (state.budgets[c.id] || 1000000) + '" class="w-36 px-gutter-sm py-gutter-xs rounded border border-light-outline-variant font-mono text-mono-sm text-light-on-surface bg-light-surface-container-lowest"></div>'
+            : '';
+
+          return (
+            '<div class="flex flex-col gap-gutter-xs">' +
+              '<div class="flex flex-wrap items-center justify-between gap-gutter-sm">' +
+                '<div class="flex items-center gap-gutter-sm">' +
+                  '<span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">' + c.icon + '</span>' +
+                  '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">' + c.name + '</span>' +
+                  badgeHtml +
+                '</div>' +
+                '<div class="flex items-center gap-gutter-sm">' +
+                  '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">' + formatVND(spent) + ' / ' + formatVND(limit) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="relative w-full h-2 rounded-full bg-light-surface-container overflow-hidden">' +
+                '<div class="h-full rounded-full ' + barColorClass + '" style="width:' + barPct + '%"></div>' +
+                '<div class="absolute top-0 bottom-0 w-px bg-light-on-surface-variant/50" style="left:80%" title="Ngưỡng cảnh báo 80%"></div>' +
+              '</div>' +
+              '<div class="flex items-center justify-between text-label-sm font-label">' +
+                '<span class="text-light-on-surface-variant">' + pct + '% hạn mức</span>' +
+                diffText +
+              '</div>' +
+              editInputHtml +
+            '</div>'
+          );
+        }).join('');
+
+        if (state.budgetEditMode) {
+          container.querySelectorAll('[data-budget-input]').forEach(inp => {
+            inp.addEventListener('change', function () {
+              const catId = this.getAttribute('data-budget-input');
+              const val = Math.max(100000, Number(this.value) || 100000);
+              state.budgets[catId] = val;
+              persistState();
+              renderAll();
+            });
+          });
+        }
+      }
+
+      function renderTransactions(periodTxs) {
+        const listEl = document.getElementById('transaction-list');
+        const emptyEl = document.getElementById('transaction-empty');
+        const countEl = document.getElementById('ledger-count-label');
+
+        const q = state.search.trim().toLowerCase();
+        const filtered = periodTxs.filter(tx => {
+          if (state.typeFilter !== 'all' && tx.type !== state.typeFilter) return false;
+          if (state.categoryFilter !== 'all' && tx.category !== state.categoryFilter) return false;
+          if (q && !tx.desc.toLowerCase().includes(q) && !(tx.note || '').toLowerCase().includes(q)) return false;
+          return true;
+        }).sort((a, b) => {
+          if (state.sortBy === 'amount-desc') return b.amount - a.amount;
+          if (state.sortBy === 'amount-asc') return a.amount - b.amount;
+          return b.date.localeCompare(a.date);
+        });
+
+        const filtInc = filtered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const filtExp = filtered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        document.getElementById('ledger-filtered-inc').textContent = '+' + formatVND(filtInc);
+        document.getElementById('ledger-filtered-exp').textContent = '-' + formatVND(filtExp);
+
+        countEl.textContent = 'Hiển thị ' + filtered.length + ' giao dịch';
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+
+        listEl.innerHTML = filtered.map(tx => {
+          const cat = getCategoryMeta(tx.category);
+          const isIncome = tx.type === 'income';
+          const amountClass = isIncome ? 'text-success' : 'text-light-on-surface';
+          const sign = isIncome ? '+' : '-';
+          const noteBadge = tx.note
+            ? '<span class="px-gutter-xs rounded bg-light-surface-container text-label-sm font-label text-light-on-surface-variant truncate max-w-[120px]">' + tx.note + '</span>'
+            : '';
+
+          return (
+            '<div class="px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm hover:bg-light-surface-container-low transition-colors duration-state-change">' +
+              '<div class="flex items-start gap-gutter-sm min-w-0">' +
+                '<div class="w-8 h-8 rounded bg-light-surface-container flex items-center justify-center shrink-0 mt-gutter-xs">' +
+                  '<span class="material-symbols-outlined text-title-md ' + cat.colorClass + '" aria-hidden="true">' + cat.icon + '</span>' +
+                '</div>' +
+                '<div class="min-w-0">' +
+                  '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface font-semibold truncate">' + tx.desc + '</p>' +
+                  '<div class="flex flex-wrap items-center gap-gutter-xs">' +
+                    '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">' + formatDateVN(tx.date) + '</span>' +
+                    '<span class="text-light-on-surface-variant">·</span>' +
+                    '<span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">' + cat.name + '</span>' +
+                    noteBadge +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-gutter-sm shrink-0">' +
+                '<span data-design-text-token="mono-md" class="font-mono text-mono-md ' + amountClass + ' tabular-nums">' + sign + formatVND(tx.amount) + '</span>' +
+                '<div class="flex items-center gap-gutter-xs">' +
+                  '<button type="button" data-edit-tx="' + tx.id + '" aria-label="Sửa giao dịch" class="w-7 h-7 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-primary hover:border-light-primary inline-flex items-center justify-center">' +
+                    '<span class="material-symbols-outlined text-body-md" aria-hidden="true">edit</span>' +
+                  '</button>' +
+                  '<button type="button" data-delete-tx="' + tx.id + '" aria-label="Xóa giao dịch" class="w-7 h-7 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-error hover:border-light-error inline-flex items-center justify-center">' +
+                    '<span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        listEl.querySelectorAll('[data-edit-tx]').forEach(btn => {
+          btn.addEventListener('click', function () {
+            openDrawer(this.getAttribute('data-edit-tx'));
+          });
+        });
+        listEl.querySelectorAll('[data-delete-tx]').forEach(btn => {
+          btn.addEventListener('click', function () {
+            const id = this.getAttribute('data-delete-tx');
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            persistState();
+            renderAll();
+          });
+        });
+      }
+
+      function populateCategoryFilter() {
+        const sel = document.getElementById('category-filter-select');
+        const allCats = EXPENSE_CATEGORIES.concat(INCOME_CATEGORIES);
+        sel.innerHTML = '<option value="all">Mọi danh mục</option>' +
+          allCats.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
+        sel.value = state.categoryFilter;
+      }
+
+      // Drawer logic
+      let drawerType = 'expense';
+
+      function setDrawerType(type) {
+        drawerType = type;
+        const expBtn = document.getElementById('form-type-expense');
+        const incBtn = document.getElementById('form-type-income');
+        if (type === 'expense') {
+          expBtn.className = 'py-gutter-sm px-gutter-md rounded border font-label text-label-lg flex items-center justify-center gap-gutter-xs bg-light-tertiary-container text-light-on-tertiary-container border-light-tertiary';
+          incBtn.className = 'py-gutter-sm px-gutter-md rounded border font-label text-label-lg flex items-center justify-center gap-gutter-xs bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant';
+        } else {
+          incBtn.className = 'py-gutter-sm px-gutter-md rounded border font-label text-label-lg flex items-center justify-center gap-gutter-xs bg-success-container text-on-success-container border-success';
+          expBtn.className = 'py-gutter-sm px-gutter-md rounded border font-label text-label-lg flex items-center justify-center gap-gutter-xs bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant';
+        }
+        const catSelect = document.getElementById('tx-category-input');
+        const list = type === 'expense' ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+        catSelect.innerHTML = list.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
+      }
+
+      function openDrawer(editId) {
+        const backdrop = document.getElementById('tx-drawer-backdrop');
+        const titleEl = document.getElementById('drawer-title');
+        const delBtn = document.getElementById('drawer-delete-btn');
+        const idInput = document.getElementById('tx-id-input');
+        const amountInput = document.getElementById('tx-amount-input');
+        const dateInput = document.getElementById('tx-date-input');
+        const descInput = document.getElementById('tx-desc-input');
+        const noteInput = document.getElementById('tx-note-input');
+        const catInput = document.getElementById('tx-category-input');
+
+        if (editId) {
+          const tx = state.transactions.find(t => t.id === editId);
+          if (!tx) return;
+          titleEl.textContent = 'Chỉnh sửa giao dịch';
+          idInput.value = tx.id;
+          setDrawerType(tx.type);
+          catInput.value = tx.category;
+          amountInput.value = tx.amount;
+          dateInput.value = tx.date;
+          descInput.value = tx.desc;
+          noteInput.value = tx.note || '';
+          delBtn.hidden = false;
+        } else {
+          titleEl.textContent = 'Thêm giao dịch mới';
+          idInput.value = '';
+          setDrawerType('expense');
+          amountInput.value = '';
+          dateInput.value = state.period.length === 10 ? state.period : (state.period === 'Q4-2026' ? '2026-12-13' : state.period + '-13');
+          descInput.value = '';
+          noteInput.value = '';
+          delBtn.hidden = true;
+        }
+
+        backdrop.hidden = false;
+        amountInput.focus();
+      }
+
+      function closeDrawer() {
+        document.getElementById('tx-drawer-backdrop').hidden = true;
+      }
+
+      function buildAIInsightsData(periodTxs) {
+        const totalInc = periodTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const expenses = periodTxs.filter(t => t.type === 'expense');
+        const totalExp = expenses.reduce((s, t) => s + t.amount, 0);
+        const net = totalInc - totalExp;
+        const savingsRate = totalInc > 0 ? Math.round((net / totalInc) * 100) : 0;
+
+        const multiplier = state.period === 'Q4-2026' ? 3 : 1;
+        const catTotals = EXPENSE_CATEGORIES.map(c => {
+          const spent = expenses.filter(t => t.category === c.id).reduce((s, t) => s + t.amount, 0);
+          const limit = (state.budgets[c.id] || 1000000) * multiplier;
+          const pct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+          return { ...c, spent, limit, pct };
+        });
+
+        const topCat = catTotals.slice().sort((a, b) => b.spent - a.spent)[0];
+        const overCats = catTotals.filter(c => c.pct > 100).sort((a, b) => b.pct - a.pct);
+        const warnCats = catTotals.filter(c => c.pct >= 80 && c.pct <= 100);
+        return { totalInc, totalExp, net, savingsRate, topCat, overCats, warnCats };
+      }
+
+      function renderAIInsights(periodTxs) {
+        const box = document.getElementById('ai-insights-body');
+        if (!box) return;
+        const d = buildAIInsightsData(periodTxs);
+        if (periodTxs.length === 0) {
+          box.innerHTML = '<p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Chưa có giao dịch trong kỳ này để AI phân tích.</p>';
+          return;
+        }
+        const topPct = d.totalExp > 0 && d.topCat ? Math.round((d.topCat.spent / d.totalExp) * 100) : 0;
+        const alertText = d.overCats.length > 0
+          ? 'Có ' + d.overCats.length + ' danh mục vượt hạn mức: ' + d.overCats.map(c => c.name + ' (' + c.pct + '%)').join(', ') + '.'
+          : (d.warnCats.length > 0
+            ? d.warnCats.length + ' danh mục sắp chạm ngưỡng (≥80%): ' + d.warnCats.map(c => c.name).join(', ') + '.'
+            : 'Tất cả danh mục đều nằm trong ngưỡng ngân sách an toàn.');
+
+        box.innerHTML = [
+          `<div class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-body-md text-light-primary shrink-0 mt-0.5" aria-hidden="true">insights</span><p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface"><strong>Dòng tiền:</strong> Thu ${formatVND(d.totalInc)}, chi ${formatVND(d.totalExp)}, dư ròng ${d.net >= 0 ? '+' : ''}${formatVND(d.net)} (tiết kiệm ${Math.max(0, d.savingsRate)}%).</p></div>`,
+          d.topCat && d.topCat.spent > 0 ? `<div class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-body-md text-warning shrink-0 mt-0.5" aria-hidden="true">pie_chart</span><p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface"><strong>Chi lớn nhất:</strong> ${d.topCat.name} chiếm ${topPct}% tổng chi (${formatVND(d.topCat.spent)}).</p></div>` : '',
+          `<div class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-body-md ${d.overCats.length ? 'text-light-error' : 'text-success'} shrink-0 mt-0.5" aria-hidden="true">${d.overCats.length ? 'warning' : 'verified'}</span><p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface"><strong>Ngân sách:</strong> ${alertText}</p></div>`
+        ].join('');
+      }
+
+      function answerAIQuery(modeOrText) {
+        const respBox = document.getElementById('ai-response-box');
+        const periodTxs = getPeriodTransactions();
+        const d = buildAIInsightsData(periodTxs);
+        const q = modeOrText.toLowerCase();
+        let reply = '';
+
+        if (modeOrText === 'summary' || q.includes('tóm tắt') || q.includes('tổng')) {
+          reply = `Trong kỳ này bạn có ${periodTxs.length} giao dịch: tổng thu ${formatVND(d.totalInc)} và tổng chi ${formatVND(d.totalExp)}. Tỷ lệ tiết kiệm đạt ${Math.max(0, d.savingsRate)}%.`;
+        } else if (modeOrText === 'alerts' || q.includes('vượt') || q.includes('cảnh báo') || q.includes('ngân sách')) {
+          reply = d.overCats.length > 0
+            ? `Cần ưu tiên siết lại ${d.overCats.map(c => c.name + ' (vượt ' + formatVND(c.spent - c.limit) + ')').join(', ')}.`
+            : 'Chưa có danh mục nào vượt hạn mức trong kỳ này.';
+        } else if (modeOrText === 'tips' || q.includes('tiết kiệm') || q.includes('gợi ý') || q.includes('giảm')) {
+          const target = d.overCats[0] || d.topCat;
+          reply = target
+            ? `Gợi ý: Nếu cắt giảm 15% chi tiêu ở nhóm ${target.name}, bạn sẽ tiết kiệm thêm khoảng ${formatVND(target.spent * 0.15)} trong kỳ.`
+            : 'Hãy tiếp tục ghi chép giao dịch đều đặn để AI có đủ dữ liệu gợi ý tối ưu.';
+        } else {
+          reply = `Dựa trên dữ liệu hiện tại, nhóm chi cao nhất là ${d.topCat ? d.topCat.name : 'Chưa có'} (${d.topCat ? formatVND(d.topCat.spent) : '0 ₫'}) và số dư ròng đang là ${d.net >= 0 ? '+' : ''}${formatVND(d.net)}.`;
+        }
+
+        respBox.innerHTML = `<div class="flex items-start gap-gutter-xs"><span class="material-symbols-outlined text-body-md text-light-primary shrink-0 mt-0.5" aria-hidden="true">smart_toy</span><p>${reply}</p></div>`;
+        respBox.hidden = false;
+      }
+
+      document.getElementById('ai-refresh-btn').addEventListener('click', function () {
+        renderAIInsights(getPeriodTransactions());
+        answerAIQuery('summary');
+      });
+      document.querySelectorAll('.ai-prompt-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          answerAIQuery(this.getAttribute('data-ai-prompt'));
+        });
+      });
+      document.getElementById('ai-chat-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const inp = document.getElementById('ai-question-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        answerAIQuery(val);
+        inp.value = '';
+      });
+
+      function renderAll() {
+        const periodTxs = getPeriodTransactions();
+        renderKPIs(periodTxs);
+        renderAIInsights(periodTxs);
+        renderTrendChart(periodTxs);
+        renderDonutAndCategories(periodTxs);
+        renderBudgets(periodTxs);
+        renderTransactions(periodTxs);
+      }
+
+      // Full Calendar Date / Month / Year Picker Logic
+      let calViewYear = 2026;
+      let calViewMonth = 12; // 1..12
+
+      function updateCalendarTriggerLabel() {
+        const lbl = document.getElementById('calendar-trigger-label');
+        if (state.period === 'Q4-2026') {
+          lbl.textContent = 'Quý 4/2026';
+        } else if (state.period.length === 10) {
+          lbl.textContent = formatDateVN(state.period);
+        } else {
+          const p = state.period.split('-');
+          lbl.textContent = 'Tháng ' + Number(p[1]) + '/' + p[0];
+        }
+      }
+
+      function renderCalendarGrid() {
+        const monthSel = document.getElementById('cal-month-select');
+        const yearSel = document.getElementById('cal-year-select');
+        const grid = document.getElementById('cal-days-grid');
+
+        monthSel.value = String(calViewMonth).padStart(2, '0');
+        yearSel.value = String(calViewYear);
+
+        const ym = calViewYear + '-' + String(calViewMonth).padStart(2, '0');
+        const daysInMonth = new Date(calViewYear, calViewMonth, 0).getDate();
+        const firstDay = new Date(calViewYear, calViewMonth - 1, 1).getDay(); // 0=Sun..6=Sat
+        const offset = (firstDay + 6) % 7; // Monday=0..Sunday=6
+
+        const txDates = new Set(state.transactions.map(t => t.date));
+        let html = '';
+        for (let i = 0; i < offset; i++) {
+          html += '<span></span>';
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const iso = ym + '-' + String(d).padStart(2, '0');
+          const hasTx = txDates.has(iso);
+          const isSelectedDay = state.period === iso;
+          const isWholeMonth = state.period === ym;
+
+          let btnCls = 'h-8 rounded flex flex-col items-center justify-center font-mono text-mono-sm tabular-nums transition-colors duration-state-change ';
+          if (isSelectedDay) {
+            btnCls += 'bg-light-primary text-light-on-primary font-semibold';
+          } else if (isWholeMonth) {
+            btnCls += 'bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container';
+          } else {
+            btnCls += 'text-light-on-surface hover:bg-light-surface-container-low';
+          }
+
+          const dot = hasTx
+            ? '<span class="w-1 h-1 rounded-full ' + (isSelectedDay ? 'bg-light-on-primary' : 'bg-light-primary') + '"></span>'
+            : '<span class="w-1 h-1"></span>';
+
+          html += '<button type="button" data-cal-day="' + iso + '" class="' + btnCls + '"><span>' + d + '</span>' + dot + '</button>';
+        }
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('[data-cal-day]').forEach(btn => {
+          btn.addEventListener('click', function () {
+            state.period = this.getAttribute('data-cal-day');
+            updateCalendarTriggerLabel();
+            renderCalendarGrid();
+            renderAll();
+            closeCalendarPopover();
+          });
+        });
+      }
+
+      function openCalendarPopover() {
+        const pop = document.getElementById('calendar-popover');
+        const trig = document.getElementById('calendar-picker-trigger');
+        pop.hidden = false;
+        trig.setAttribute('aria-expanded', 'true');
+        renderCalendarGrid();
+      }
+
+      function closeCalendarPopover() {
+        const pop = document.getElementById('calendar-popover');
+        const trig = document.getElementById('calendar-picker-trigger');
+        pop.hidden = true;
+        trig.setAttribute('aria-expanded', 'false');
+      }
+
+      document.getElementById('calendar-picker-trigger').addEventListener('click', function (e) {
+        e.stopPropagation();
+        const pop = document.getElementById('calendar-popover');
+        if (pop.hidden) openCalendarPopover();
+        else closeCalendarPopover();
+      });
+
+      document.getElementById('cal-prev-month').addEventListener('click', function () {
+        calViewMonth--;
+        if (calViewMonth < 1) { calViewMonth = 12; calViewYear--; }
+        renderCalendarGrid();
+      });
+
+      document.getElementById('cal-next-month').addEventListener('click', function () {
+        calViewMonth++;
+        if (calViewMonth > 12) { calViewMonth = 1; calViewYear++; }
+        renderCalendarGrid();
+      });
+
+      document.getElementById('cal-month-select').addEventListener('change', function () {
+        calViewMonth = Number(this.value);
+        renderCalendarGrid();
+      });
+
+      document.getElementById('cal-year-select').addEventListener('change', function () {
+        calViewYear = Number(this.value);
+        renderCalendarGrid();
+      });
+
+      document.getElementById('cal-select-whole-month').addEventListener('click', function () {
+        state.period = calViewYear + '-' + String(calViewMonth).padStart(2, '0');
+        updateCalendarTriggerLabel();
+        renderAll();
+        closeCalendarPopover();
+      });
+
+      document.getElementById('cal-select-today').addEventListener('click', function () {
+        calViewYear = 2026;
+        calViewMonth = 12;
+        state.period = '2026-12-13';
+        updateCalendarTriggerLabel();
+        renderAll();
+        closeCalendarPopover();
+      });
+
+      document.addEventListener('click', function (e) {
+        const root = document.getElementById('calendar-picker-root');
+        if (root && !root.contains(e.target)) closeCalendarPopover();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeCalendarPopover();
+      });
+
+      updateCalendarTriggerLabel();
+
+      document.querySelectorAll('.trend-mode-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          state.trendMode = this.getAttribute('data-trend-mode');
+          document.querySelectorAll('.trend-mode-btn').forEach(b => {
+            const active = b.getAttribute('data-trend-mode') === state.trendMode;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.className = 'trend-mode-btn px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label border transition-colors duration-state-change ' +
+              (active ? 'bg-light-surface-container-lowest text-light-primary border-light-outline-variant' : 'text-light-on-surface-variant hover:text-light-on-surface border-transparent');
+          });
+          renderTrendChart(getPeriodTransactions());
+        });
+      });
+
+      document.getElementById('clear-cat-filter-btn').addEventListener('click', function () {
+        state.categoryFilter = 'all';
+        document.getElementById('category-filter-select').value = 'all';
+        renderAll();
+      });
+
+      document.getElementById('toggle-budget-edit-btn').addEventListener('click', function () {
+        state.budgetEditMode = !state.budgetEditMode;
+        document.getElementById('toggle-budget-edit-label').textContent = state.budgetEditMode ? 'Xong' : 'Chỉnh hạn mức';
+        renderBudgets(getPeriodTransactions());
+      });
+
+      document.getElementById('search-input').addEventListener('input', function () {
+        state.search = this.value;
+        renderTransactions(getPeriodTransactions());
+      });
+
+      document.getElementById('category-filter-select').addEventListener('change', function () {
+        state.categoryFilter = this.value;
+        renderAll();
+      });
+
+      document.getElementById('sort-select').addEventListener('change', function () {
+        state.sortBy = this.value;
+        renderTransactions(getPeriodTransactions());
+      });
+
+      document.querySelectorAll('.type-filter-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          state.typeFilter = this.getAttribute('data-type-filter');
+          document.querySelectorAll('.type-filter-btn').forEach(b => {
+            const active = b.getAttribute('data-type-filter') === state.typeFilter;
+            b.className = 'type-filter-btn px-gutter-sm py-gutter-xs rounded text-label-md font-label border ' +
+              (active ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:text-light-on-surface');
+          });
+          renderTransactions(getPeriodTransactions());
+        });
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', function () {
+        state.search = '';
+        state.typeFilter = 'all';
+        state.categoryFilter = 'all';
+        document.getElementById('search-input').value = '';
+        document.getElementById('category-filter-select').value = 'all';
+        document.querySelectorAll('.type-filter-btn').forEach(b => {
+          const active = b.getAttribute('data-type-filter') === 'all';
+          b.className = 'type-filter-btn px-gutter-sm py-gutter-xs rounded text-label-md font-label border ' +
+            (active ? 'bg-light-primary text-light-on-primary border-light-primary' : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:text-light-on-surface');
+        });
+        renderAll();
+      });
+
+      document.getElementById('open-add-drawer-btn').addEventListener('click', () => openDrawer(null));
+      document.getElementById('ledger-quick-add-btn').addEventListener('click', () => openDrawer(null));
+      document.getElementById('close-drawer-btn').addEventListener('click', closeDrawer);
+      document.getElementById('drawer-cancel-btn').addEventListener('click', closeDrawer);
+      document.getElementById('form-type-expense').addEventListener('click', () => setDrawerType('expense'));
+      document.getElementById('form-type-income').addEventListener('click', () => setDrawerType('income'));
+
+      document.getElementById('drawer-delete-btn').addEventListener('click', function () {
+        const id = document.getElementById('tx-id-input').value;
+        if (id) {
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          persistState();
+          closeDrawer();
+          renderAll();
+        }
+      });
+
+      document.getElementById('tx-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = document.getElementById('tx-id-input').value;
+        const amount = Number(document.getElementById('tx-amount-input').value);
+        const category = document.getElementById('tx-category-input').value;
+        const date = document.getElementById('tx-date-input').value;
+        const desc = document.getElementById('tx-desc-input').value.trim();
+        const note = document.getElementById('tx-note-input').value.trim();
+
+        if (!amount || !date || !desc) return;
+
+        if (id) {
+          const idx = state.transactions.findIndex(t => t.id === id);
+          if (idx !== -1) {
+            state.transactions[idx] = { id, type: drawerType, category, amount, date, desc, note };
+          }
+        } else {
+          state.transactions.unshift({
+            id: 'tx_' + Date.now(),
+            type: drawerType,
+            category,
+            amount,
+            date,
+            desc,
+            note
+          });
+        }
+        persistState();
+        closeDrawer();
+        renderAll();
+      });
+
+      // Navigation bar active state
+      document.querySelectorAll('.nav-pill-link').forEach(link => {
+        link.addEventListener('click', function () {
+          const targetId = this.getAttribute('data-nav-link');
+          document.querySelectorAll('.nav-pill-link').forEach(item => {
+            const active = item.getAttribute('data-nav-link') === targetId;
+            item.className = 'nav-pill-link inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm text-label-md font-label transition-colors duration-state-change border ' +
+              (active
+                ? 'bg-light-surface-container-lowest text-light-primary border-light-outline-variant'
+                : 'text-light-on-surface-variant hover:text-light-on-surface border-transparent');
+          });
+        });
+      });
+
+      // Custom category modal logic
+      const CAT_ICONS = [
+        'shopping_bag', 'school', 'pets', 'flight', 'medical_services', 'savings',
+        'sports_esports', 'electric_bolt', 'local_cafe', 'fitness_center', 'card_giftcard', 'trending_up'
+      ];
+      const CAT_COLORS = [
+        { hex: '#0037B0', colorClass: 'text-light-primary', bgClass: 'bg-light-primary', label: 'Xanh dương' },
+        { hex: '#4D5B94', colorClass: 'text-light-secondary', bgClass: 'bg-light-secondary', label: 'Xanh lam' },
+        { hex: '#B45309', colorClass: 'text-warning', bgClass: 'bg-warning', label: 'Vàng hổ phách' },
+        { hex: '#15803D', colorClass: 'text-success', bgClass: 'bg-success', label: 'Xanh lá' },
+        { hex: '#E11D48', colorClass: 'text-accent', bgClass: 'bg-accent', label: 'Đỏ hồng' },
+        { hex: '#0D9488', colorClass: 'text-info', bgClass: 'bg-info', label: 'Ngọc lam' }
+      ];
+
+      let newCatType = 'expense';
+      let selectedCatIcon = CAT_ICONS[0];
+      let selectedCatColor = CAT_COLORS[0];
+
+      function renderCatPickers() {
+        const iconWrap = document.getElementById('cat-icon-picker');
+        iconWrap.innerHTML = CAT_ICONS.map(ic => {
+          const active = ic === selectedCatIcon;
+          return `<button type="button" data-cat-icon="${ic}" class="h-9 rounded border inline-flex items-center justify-center transition-colors ${
+            active
+              ? 'bg-light-primary text-light-on-primary border-light-primary'
+              : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:text-light-on-surface'
+          }"><span class="material-symbols-outlined text-title-md" aria-hidden="true">${ic}</span></button>`;
+        }).join('');
+
+        iconWrap.querySelectorAll('[data-cat-icon]').forEach(btn => {
+          btn.addEventListener('click', function () {
+            selectedCatIcon = this.getAttribute('data-cat-icon');
+            renderCatPickers();
+          });
+        });
+
+        const colorWrap = document.getElementById('cat-color-picker');
+        colorWrap.innerHTML = CAT_COLORS.map((col, idx) => {
+          const active = col.hex === selectedCatColor.hex;
+          return `<button type="button" data-cat-color-idx="${idx}" aria-label="${col.label}" title="${col.label}" class="w-8 h-8 rounded-full inline-flex items-center justify-center border-2 transition-transform ${
+            active ? 'border-light-on-surface scale-110' : 'border-transparent hover:scale-105'
+          }" style="background-color: ${col.hex};">${
+            active ? '<span class="material-symbols-outlined text-body-md text-light-on-primary" aria-hidden="true">check</span>' : ''
+          }</button>`;
+        }).join('');
+
+        colorWrap.querySelectorAll('[data-cat-color-idx]').forEach(btn => {
+          btn.addEventListener('click', function () {
+            selectedCatColor = CAT_COLORS[Number(this.getAttribute('data-cat-color-idx'))];
+            renderCatPickers();
+          });
+        });
+      }
+
+      function setNewCatType(type) {
+        newCatType = type;
+        const expBtn = document.getElementById('cat-type-expense');
+        const incBtn = document.getElementById('cat-type-income');
+        const budgetWrap = document.getElementById('cat-budget-wrap');
+        if (type === 'expense') {
+          expBtn.className = 'py-gutter-xs px-gutter-sm rounded border font-label text-label-md bg-light-tertiary-container text-light-on-tertiary-container border-light-tertiary';
+          incBtn.className = 'py-gutter-xs px-gutter-sm rounded border font-label text-label-md bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant';
+          budgetWrap.hidden = false;
+        } else {
+          incBtn.className = 'py-gutter-xs px-gutter-sm rounded border font-label text-label-md bg-success-container text-on-success-container border-success';
+          expBtn.className = 'py-gutter-xs px-gutter-sm rounded border font-label text-label-md bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant';
+          budgetWrap.hidden = true;
+        }
+      }
+
+      function openCategoryModal(defaultType) {
+        setNewCatType(defaultType || 'expense');
+        selectedCatIcon = CAT_ICONS[0];
+        selectedCatColor = CAT_COLORS[0];
+        document.getElementById('cat-name-input').value = '';
+        document.getElementById('cat-budget-input').value = 1500000;
+        renderCatPickers();
+        document.getElementById('category-modal-backdrop').hidden = false;
+        document.getElementById('cat-name-input').focus();
+      }
+
+      function closeCategoryModal() {
+        document.getElementById('category-modal-backdrop').hidden = true;
+      }
+
+      document.getElementById('open-cat-modal-btn').addEventListener('click', () => openCategoryModal('expense'));
+      document.getElementById('drawer-add-cat-btn').addEventListener('click', () => openCategoryModal(drawerType));
+      document.getElementById('close-cat-modal-btn').addEventListener('click', closeCategoryModal);
+      document.getElementById('cancel-cat-modal-btn').addEventListener('click', closeCategoryModal);
+      document.getElementById('category-modal-backdrop').addEventListener('click', function (e) {
+        if (e.target === this) closeCategoryModal();
+      });
+      document.getElementById('cat-type-expense').addEventListener('click', () => setNewCatType('expense'));
+      document.getElementById('cat-type-income').addEventListener('click', () => setNewCatType('income'));
+
+      document.getElementById('category-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = document.getElementById('cat-name-input').value.trim();
+        if (!name) return;
+        const id = 'cat_' + Date.now();
+        const newCat = {
+          id,
+          name,
+          icon: selectedCatIcon,
+          colorClass: selectedCatColor.colorClass,
+          bgClass: selectedCatColor.bgClass,
+          hex: selectedCatColor.hex
+        };
+
+        if (newCatType === 'expense') {
+          EXPENSE_CATEGORIES.push(newCat);
+          const budgetVal = Number(document.getElementById('cat-budget-input').value) || 1500000;
+          state.budgets[id] = budgetVal;
+        } else {
+          INCOME_CATEGORIES.push(newCat);
+        }
+
+        persistState();
+        populateCategoryFilter();
+        renderAll();
+        closeCategoryModal();
+
+        const drawerBackdrop = document.getElementById('tx-drawer-backdrop');
+        if (drawerBackdrop && !drawerBackdrop.hidden) {
+          setDrawerType(newCatType);
+          document.getElementById('tx-category-input').value = id;
+        }
+      });
+
+      populateCategoryFilter();
+      renderAll();
+    })();
+  </script>
+
+
+<grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration></body></html>
