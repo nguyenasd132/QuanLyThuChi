@@ -1,36 +1,38 @@
 from __future__ import annotations
 
-import random
 import sqlite3
 import time
-from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
 DB_PATH = Path(__file__).resolve().parent / "quan_ly_thu_chi.db"
 
 DEFAULT_EXPENSE_CATEGORIES: list[dict[str, Any]] = [
-    {"id": "food", "name": "Ăn uống & Cà phê", "type": "expense", "icon": "restaurant", "hex": "#0037B0", "is_custom": 0},
-    {"id": "housing", "name": "Nhà cửa & Tiện ích", "type": "expense", "icon": "home", "hex": "#4D5B94", "is_custom": 0},
+    {"id": "food", "name": "Ăn uống & Thực phẩm", "type": "expense", "icon": "restaurant", "hex": "#0037B0", "is_custom": 0},
     {"id": "transport", "name": "Di chuyển & Xăng xe", "type": "expense", "icon": "directions_car", "hex": "#B45309", "is_custom": 0},
-    {"id": "tools", "name": "Thiết bị & Phần mềm", "type": "expense", "icon": "laptop_mac", "hex": "#15803D", "is_custom": 0},
-    {"id": "lifestyle", "name": "Giải trí & Sức khỏe", "type": "expense", "icon": "favorite", "hex": "#E11D48", "is_custom": 0},
-    {"id": "education", "name": "Học tập & Sách", "type": "expense", "icon": "school", "hex": "#0D9488", "is_custom": 1},
+    {"id": "housing", "name": "Nhà cửa & Gia đình", "type": "expense", "icon": "home", "hex": "#4D5B94", "is_custom": 0},
+    {"id": "subscription", "name": "Dịch vụ & Đăng ký", "type": "expense", "icon": "subscriptions", "hex": "#0D9488", "is_custom": 0},
+    {"id": "health", "name": "Sức khỏe & Y tế", "type": "expense", "icon": "medical_services", "hex": "#E11D48", "is_custom": 0},
+    {"id": "shopping", "name": "Mua sắm & Giải trí", "type": "expense", "icon": "shopping_bag", "hex": "#7C3AED", "is_custom": 0},
+    {"id": "investment_out", "name": "Đầu tư & Tích lũy", "type": "expense", "icon": "trending_up", "hex": "#15803D", "is_custom": 0},
+    {"id": "other_exp", "name": "Chi tiêu khác", "type": "expense", "icon": "receipt_long", "hex": "#64748B", "is_custom": 0},
 ]
 
 DEFAULT_INCOME_CATEGORIES: list[dict[str, Any]] = [
-    {"id": "freelance", "name": "Hợp đồng Freelance", "type": "income", "icon": "work", "hex": "#15803D", "is_custom": 0},
-    {"id": "salary", "name": "Thu nhập cố định", "type": "income", "icon": "payments", "hex": "#0037B0", "is_custom": 0},
-    {"id": "other_in", "name": "Thưởng & Hoàn tiền", "type": "income", "icon": "savings", "hex": "#4D5B94", "is_custom": 0},
+    {"id": "salary", "name": "Lương & Thu nhập chính", "type": "income", "icon": "payments", "hex": "#15803D", "is_custom": 0},
+    {"id": "investment_in", "name": "Lãi & Cổ tức đầu tư", "type": "income", "icon": "savings", "hex": "#0037B0", "is_custom": 0},
+    {"id": "other_in", "name": "Thưởng & Thu nhập khác", "type": "income", "icon": "card_giftcard", "hex": "#4D5B94", "is_custom": 0},
 ]
 
 DEFAULT_BUDGETS: dict[str, int] = {
-    "food": 5_500_000,
-    "housing": 6_800_000,
-    "transport": 2_200_000,
-    "tools": 2_500_000,
-    "lifestyle": 2_800_000,
-    "education": 1_800_000,
+    "food": 3_500_000,
+    "transport": 2_000_000,
+    "housing": 3_000_000,
+    "subscription": 1_200_000,
+    "health": 1_500_000,
+    "shopping": 2_000_000,
+    "investment_out": 5_000_000,
+    "other_exp": 1_500_000,
 }
 
 CAT_ICON_OPTIONS: list[str] = [
@@ -47,204 +49,13 @@ CAT_COLOR_OPTIONS: list[dict[str, str]] = [
     {"hex": "#0D9488", "label": "Ngọc lam"},
 ]
 
-_EXPENSE_TEMPLATES: dict[str, list[tuple[str, int, int, str]]] = {
-    "food": [
-        ("Cơm trưa văn phòng", 45_000, 85_000, "Bữa trưa"),
-        ("Cà phê sáng làm việc", 35_000, 75_000, "Highlands / Phúc Long"),
-        ("Đi siêu thị thực phẩm", 180_000, 520_000, "WinMart / Bách Hóa Xanh"),
-        ("Ăn tối cùng bạn bè", 150_000, 420_000, "Quận 1 / Bình Thạnh"),
-        ("Bữa sáng bánh mì & sữa", 25_000, 55_000, ""),
-        ("Trà sữa & đồ ăn vặt chiều", 45_000, 95_000, ""),
-        ("Đặt đồ ăn GrabFood", 65_000, 165_000, "Giao tận nơi"),
-        ("Đi chợ mua rau củ & trái cây", 90_000, 240_000, "Chợ sáng"),
-        ("Tiệc lẩu / nướng cuối tuần", 280_000, 650_000, "Tụ tập cuối tuần"),
-        ("Cà phê tiếp khách hàng", 110_000, 260_000, "Họp dự án"),
-    ],
-    "housing": [
-        ("Mua đồ dùng gia đình", 120_000, 450_000, "Nước giặt, giấy vệ sinh"),
-        ("Sửa chữa nhỏ trong phòng", 150_000, 480_000, "Bóng đèn, ổ cắm"),
-        ("Phí quản lý & rác sinh hoạt", 150_000, 300_000, "Định kỳ"),
-        ("Mua vật dụng bếp & gia vị", 95_000, 280_000, ""),
-    ],
-    "transport": [
-        ("Đổ xăng RON 95", 65_000, 110_000, "Petrolimex"),
-        ("Gửi xe văn phòng & trung tâm", 15_000, 45_000, ""),
-        ("GrabBike / Xanh SM nội thành", 35_000, 120_000, "Di chuyển"),
-        ("GrabCar đi gặp khách hàng", 85_000, 240_000, "Công việc"),
-        ("Thay nhớt & rửa xe", 140_000, 320_000, "Bảo dưỡng"),
-        ("Phí cầu đường & vé xe", 50_000, 220_000, ""),
-    ],
-    "tools": [
-        ("Gia hạn iCloud / Google One", 59_000, 225_000, "Lưu trữ đám mây"),
-        ("Gia hạn Figma / Adobe / JetBrains", 350_000, 1_190_000, "Phần mềm công việc"),
-        ("Mua cáp sạc & phụ kiện USB-C", 180_000, 580_000, "Phụ kiện máy tính"),
-        ("Gia hạn tên miền & VPS", 250_000, 850_000, "Hạ tầng cá nhân"),
-        ("Mua chuột / bàn phím / lót chuột", 320_000, 1_450_000, "Góc làm việc"),
-        ("Gói AI & công cụ năng suất", 450_000, 550_000, "Hỗ trợ lập trình"),
-    ],
-    "lifestyle": [
-        ("Vé xem phim & bắp nước", 120_000, 280_000, "CGV / Galaxy"),
-        ("Cắt tóc & chăm sóc cá nhân", 120_000, 350_000, ""),
-        ("Tiền sân cầu lông / đá bóng", 70_000, 160_000, "Thể thao tuần"),
-        ("Mua thuốc & vitamin", 95_000, 380_000, "Nhà thuốc Long Châu"),
-        ("Gói tập gym / bơi lội", 350_000, 850_000, "Sức khỏe"),
-        ("Mua quần áo & phụ kiện", 280_000, 950_000, ""),
-        ("Quà sinh nhật bạn bè / gia đình", 250_000, 750_000, ""),
-    ],
-    "education": [
-        ("Mua sách kỹ năng & công nghệ", 120_000, 380_000, "Fahasa / Tiki"),
-        ("Khóa học online Python / SQL", 250_000, 790_000, "Udemy / Coursera"),
-        ("In ấn tài liệu & văn phòng phẩm", 35_000, 140_000, "Đồ án"),
-        ("Tham gia workshop chuyên ngành", 180_000, 500_000, "Networking"),
-    ],
-}
-
-_INCOME_TEMPLATES: dict[str, list[tuple[str, int, int, str]]] = {
-    "freelance": [
-        ("Tạm ứng thiết kế giao diện Web", 3_500_000, 7_500_000, "Khách hàng SME"),
-        ("Nghiệm thu dự án Python / Automation", 4_000_000, 9_500_000, "Thanh toán đợt cuối"),
-        ("Tư vấn tối ưu UI/UX & Prototype", 2_500_000, 5_500_000, "Dự án ngắn hạn"),
-        ("Bảo trì & nâng cấp hệ thống Web", 1_800_000, 4_200_000, "Hợp đồng định kỳ"),
-    ],
-    "other_in": [
-        ("Hoàn tiền thẻ tín dụng (Cashback)", 180_000, 650_000, "Ngân hàng"),
-        ("Lãi tiết kiệm trực tuyến", 220_000, 780_000, "Sổ tiết kiệm"),
-        ("Thưởng hoàn thành sprint", 800_000, 2_500_000, "Thưởng nóng"),
-        ("Thanh lý đồ công nghệ cũ", 450_000, 1_800_000, "Bán lại"),
-    ],
-}
-
-
-def generate_demo_transactions(total_count: int = 1000, seed: int = 2026) -> list[dict[str, Any]]:
-    """Sinh đúng `total_count` giao dịch thực tế trải đều từ 01/01/2026 đến 15/12/2026."""
-    rng = random.Random(seed)
-    start_dt = date(2026, 1, 1)
-    end_dt = date(2026, 12, 15)
-    total_days = (end_dt - start_dt).days + 1
-
-    txs: list[dict[str, Any]] = []
-    idx = 1
-
-    def round_vnd(val: int, step: int = 5_000) -> int:
-        return max(step, round(val / step) * step)
-
-    # 1. Các khoản cố định hàng tháng (12 tháng x 3 khoản = 36 giao dịch)
-    for month in range(1, 13):
-        txs.append(
-            {
-                "id": f"tx_{idx:04d}",
-                "type": "income",
-                "category": "salary",
-                "amount": 16_500_000 if month >= 7 else 15_000_000,
-                "date": f"2026-{month:02d}-01",
-                "desc": f"Lương cố định tháng {month}/2026",
-                "note": "Chuyển khoản công ty",
-            }
-        )
-        idx += 1
-
-        txs.append(
-            {
-                "id": f"tx_{idx:04d}",
-                "type": "expense",
-                "category": "housing",
-                "amount": 5_500_000,
-                "date": f"2026-{month:02d}-02",
-                "desc": f"Tiền thuê căn hộ studio T{month}",
-                "note": "Cố định hàng tháng",
-            }
-        )
-        idx += 1
-
-        txs.append(
-            {
-                "id": f"tx_{idx:04d}",
-                "type": "expense",
-                "category": "housing",
-                "amount": round_vnd(rng.randint(780_000, 1_280_000), 10_000),
-                "date": f"2026-{month:02d}-04",
-                "desc": f"Điện, nước & Internet tháng {month}",
-                "note": "Hóa đơn tiện ích",
-            }
-        )
-        idx += 1
-
-    # 2. Thu nhập Freelance & Thưởng hàng tháng (~44 giao dịch)
-    for month in range(1, 13):
-        max_day = 15 if month == 12 else 28
-        for _ in range(2):
-            desc, lo, hi, note = rng.choice(_INCOME_TEMPLATES["freelance"])
-            day = rng.randint(3, max_day)
-            txs.append(
-                {
-                    "id": f"tx_{idx:04d}",
-                    "type": "income",
-                    "category": "freelance",
-                    "amount": round_vnd(rng.randint(lo, hi), 100_000),
-                    "date": f"2026-{month:02d}-{day:02d}",
-                    "desc": desc,
-                    "note": note,
-                }
-            )
-            idx += 1
-
-        desc, lo, hi, note = rng.choice(_INCOME_TEMPLATES["other_in"])
-        day = rng.randint(5, max_day)
-        txs.append(
-            {
-                "id": f"tx_{idx:04d}",
-                "type": "income",
-                "category": "other_in",
-                "amount": round_vnd(rng.randint(lo, hi), 10_000),
-                "date": f"2026-{month:02d}-{day:02d}",
-                "desc": desc,
-                "note": note,
-            }
-        )
-        idx += 1
-
-    # 3. Sinh phần còn lại để đạt đúng `total_count` giao dịch (chủ yếu chi tiêu sinh hoạt hằng ngày)
-    expense_cats = ["food", "transport", "lifestyle", "tools", "education", "housing"]
-    expense_weights = [46, 22, 14, 8, 6, 4]
-
-    remaining = max(0, total_count - len(txs))
-    for _ in range(remaining):
-        day_offset = rng.randint(0, total_days - 1)
-        tx_date = (start_dt + timedelta(days=day_offset)).isoformat()
-
-        # 4% cơ hội là khoản thu phụ, 96% là chi tiêu hằng ngày
-        if rng.random() < 0.04:
-            cat_id = "other_in"
-            desc, lo, hi, note = rng.choice(_INCOME_TEMPLATES[cat_id])
-            txs.append(
-                {
-                    "id": f"tx_{idx:04d}",
-                    "type": "income",
-                    "category": cat_id,
-                    "amount": round_vnd(rng.randint(lo, hi), 10_000),
-                    "date": tx_date,
-                    "desc": desc,
-                    "note": note,
-                }
-            )
-        else:
-            cat_id = rng.choices(expense_cats, weights=expense_weights, k=1)[0]
-            desc, lo, hi, note = rng.choice(_EXPENSE_TEMPLATES[cat_id])
-            txs.append(
-                {
-                    "id": f"tx_{idx:04d}",
-                    "type": "expense",
-                    "category": cat_id,
-                    "amount": round_vnd(rng.randint(lo, hi), 5_000),
-                    "date": tx_date,
-                    "desc": desc,
-                    "note": note,
-                }
-            )
-        idx += 1
-
-    txs.sort(key=lambda x: (x["date"], x["id"]), reverse=True)
-    return txs
+PAYMENT_MODES: list[str] = [
+    "Chuyển khoản ngân hàng",
+    "Tiền mặt",
+    "Thẻ tín dụng",
+    "Thẻ ghi nợ",
+    "Quỹ / Chứng khoán",
+]
 
 
 def get_connection() -> sqlite3.Connection:
@@ -255,7 +66,7 @@ def get_connection() -> sqlite3.Connection:
 
 
 def init_db() -> None:
-    """Tạo bảng SQLite và nạp dữ liệu mẫu nếu database còn trống."""
+    """Tạo lược đồ bảng SQLite và nâng cấp cột nếu cần."""
     with get_connection() as conn:
         conn.executescript(
             """
@@ -282,8 +93,26 @@ def init_db() -> None:
                 date TEXT NOT NULL,
                 desc TEXT NOT NULL,
                 note TEXT NOT NULL DEFAULT '',
+                payment_mode TEXT NOT NULL DEFAULT 'Tiền mặt',
                 created_at INTEGER NOT NULL DEFAULT 0,
+                deleted_at INTEGER DEFAULT NULL,
                 FOREIGN KEY (category) REFERENCES categories(id) ON UPDATE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS etl_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source_name TEXT NOT NULL,
+                source_url TEXT NOT NULL,
+                fx_rate REAL NOT NULL,
+                fx_source TEXT NOT NULL,
+                raw_rows INTEGER NOT NULL,
+                duplicates_removed INTEGER NOT NULL,
+                transfers_filtered INTEGER NOT NULL,
+                invalid_rows_removed INTEGER NOT NULL,
+                missing_subcategory_filled INTEGER NOT NULL,
+                missing_note_filled INTEGER NOT NULL,
+                clean_rows INTEGER NOT NULL,
+                imported_at TEXT NOT NULL
             );
 
             CREATE INDEX IF NOT EXISTS idx_transactions_date ON transactions(date);
@@ -292,68 +121,94 @@ def init_db() -> None:
             """
         )
 
-        cat_count = conn.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
-        if cat_count == 0:
-            seed_demo_data(conn, total_transactions=1000)
-
-
-def seed_demo_data(conn: sqlite3.Connection | None = None, total_transactions: int = 1000) -> None:
-    own_conn = conn is None
-    if own_conn:
-        conn = get_connection()
-    assert conn is not None
-
-    try:
-        conn.executemany(
-            """
-            INSERT OR IGNORE INTO categories (id, name, type, icon, hex, is_custom)
-            VALUES (:id, :name, :type, :icon, :hex, :is_custom)
-            """,
-            DEFAULT_EXPENSE_CATEGORIES + DEFAULT_INCOME_CATEGORIES,
-        )
-        conn.executemany(
-            """
-            INSERT OR IGNORE INTO budgets (category_id, monthly_limit)
-            VALUES (?, ?)
-            """,
-            list(DEFAULT_BUDGETS.items()),
-        )
-        now = int(time.time())
-        demo_txs = generate_demo_transactions(total_count=total_transactions)
-        tx_rows = [
-            {**tx, "created_at": now - idx}
-            for idx, tx in enumerate(demo_txs)
-        ]
-        conn.executemany(
-            """
-            INSERT OR IGNORE INTO transactions (id, type, category, amount, date, desc, note, created_at)
-            VALUES (:id, :type, :category, :amount, :date, :desc, :note, :created_at)
-            """,
-            tx_rows,
-        )
+        # Safe migration if old DB exists without payment_mode or deleted_at columns
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(transactions)").fetchall()]
+        if "payment_mode" not in cols:
+            conn.execute("ALTER TABLE transactions ADD COLUMN payment_mode TEXT NOT NULL DEFAULT 'Tiền mặt'")
+        if "deleted_at" not in cols:
+            conn.execute("ALTER TABLE transactions ADD COLUMN deleted_at INTEGER DEFAULT NULL")
+        # Auto-purge trash older than 30 days
+        cutoff = int(time.time()) - 30 * 86400
+        conn.execute("DELETE FROM transactions WHERE deleted_at IS NOT NULL AND deleted_at < ?", (cutoff,))
         conn.commit()
-    finally:
-        if own_conn:
-            conn.close()
 
 
-def reset_demo_data(total_transactions: int = 1000) -> dict[str, int]:
-    """Xóa sạch dữ liệu cũ và nạp lại bộ dữ liệu mẫu gồm `total_transactions` giao dịch."""
+def replace_all_data(
+    categories: list[dict[str, Any]],
+    budgets: dict[str, int],
+    transactions: list[dict[str, Any]],
+    etl_audit: dict[str, Any] | None = None,
+) -> dict[str, int]:
+    """Thay thế toàn bộ dữ liệu SQLite bằng tập dữ liệu đã làm sạch từ ETL."""
     init_db()
     with get_connection() as conn:
         conn.execute("DELETE FROM transactions")
         conn.execute("DELETE FROM budgets")
         conn.execute("DELETE FROM categories")
+
+        conn.executemany(
+            """
+            INSERT INTO categories (id, name, type, icon, hex, is_custom)
+            VALUES (:id, :name, :type, :icon, :hex, :is_custom)
+            """,
+            categories,
+        )
+        conn.executemany(
+            """
+            INSERT INTO budgets (category_id, monthly_limit)
+            VALUES (?, ?)
+            """,
+            list(budgets.items()),
+        )
+        now = int(time.time())
+        tx_rows = [
+            {
+                "id": tx["id"],
+                "type": tx["type"],
+                "category": tx["category"],
+                "amount": int(tx["amount"]),
+                "date": tx["date"],
+                "desc": tx["desc"],
+                "note": tx.get("note", ""),
+                "payment_mode": tx.get("payment_mode", "Tiền mặt"),
+                "created_at": now - idx,
+            }
+            for idx, tx in enumerate(transactions)
+        ]
+        conn.executemany(
+            """
+            INSERT INTO transactions (id, type, category, amount, date, desc, note, payment_mode, created_at)
+            VALUES (:id, :type, :category, :amount, :date, :desc, :note, :payment_mode, :created_at)
+            """,
+            tx_rows,
+        )
+        if etl_audit:
+            conn.execute(
+                """
+                INSERT INTO etl_runs (
+                    source_name, source_url, fx_rate, fx_source,
+                    raw_rows, duplicates_removed, transfers_filtered, invalid_rows_removed,
+                    missing_subcategory_filled, missing_note_filled, clean_rows, imported_at
+                ) VALUES (
+                    :source_name, :source_url, :fx_rate, :fx_source,
+                    :raw_rows, :duplicates_removed, :transfers_filtered, :invalid_rows_removed,
+                    :missing_subcategory_filled, :missing_note_filled, :clean_rows, :imported_at
+                )
+                """,
+                etl_audit,
+            )
         conn.commit()
-        seed_demo_data(conn, total_transactions=total_transactions)
-        tx_count = conn.execute("SELECT COUNT(*) FROM transactions").fetchone()[0]
-        cat_count = conn.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
-        budget_count = conn.execute("SELECT COUNT(*) FROM budgets").fetchone()[0]
     return {
-        "transactions": int(tx_count),
-        "categories": int(cat_count),
-        "budgets": int(budget_count),
+        "categories": len(categories),
+        "budgets": len(budgets),
+        "transactions": len(transactions),
     }
+
+
+def get_latest_etl_run() -> dict[str, Any] | None:
+    with get_connection() as conn:
+        row = conn.execute("SELECT * FROM etl_runs ORDER BY id DESC LIMIT 1").fetchone()
+    return dict(row) if row else None
 
 
 def get_categories(cat_type: str | None = None) -> list[dict[str, Any]]:
@@ -430,12 +285,113 @@ def get_transactions() -> list[dict[str, Any]]:
     with get_connection() as conn:
         rows = conn.execute(
             """
-            SELECT id, type, category, amount, date, desc, note
+            SELECT id, type, category, amount, date, desc, note, payment_mode, created_at, deleted_at
             FROM transactions
+            WHERE deleted_at IS NULL
             ORDER BY date DESC, created_at DESC
             """
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def get_trash_transactions(retention_days: int = 30) -> list[dict[str, Any]]:
+    """Lấy danh sách giao dịch trong thùng rác (tự động xóa các mục quá 30 ngày)."""
+    now = int(time.time())
+    cutoff = now - retention_days * 86400
+    with get_connection() as conn:
+        conn.execute("DELETE FROM transactions WHERE deleted_at IS NOT NULL AND deleted_at < ?", (cutoff,))
+        conn.commit()
+        rows = conn.execute(
+            """
+            SELECT id, type, category, amount, date, desc, note, payment_mode, created_at, deleted_at
+            FROM transactions
+            WHERE deleted_at IS NOT NULL
+            ORDER BY deleted_at DESC
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def commit_workspace_snapshot(
+    categories: list[dict[str, Any]],
+    budgets: dict[str, int],
+    active_transactions: list[dict[str, Any]],
+    trash_transactions: list[dict[str, Any]],
+) -> None:
+    """Lưu đồng bộ toàn bộ trạng thái làm việc (danh mục, ngân sách, giao dịch & thùng rác) vào SQLite."""
+    init_db()
+    now = int(time.time())
+    cutoff = now - 30 * 86400
+    with get_connection() as conn:
+        conn.execute("DELETE FROM transactions")
+        conn.execute("DELETE FROM budgets")
+        conn.execute("DELETE FROM categories")
+
+        conn.executemany(
+            """
+            INSERT INTO categories (id, name, type, icon, hex, is_custom)
+            VALUES (:id, :name, :type, :icon, :hex, :is_custom)
+            """,
+            [
+                {
+                    "id": c["id"],
+                    "name": c["name"],
+                    "type": c["type"],
+                    "icon": c.get("icon", "receipt"),
+                    "hex": c.get("hex", "#0037B0"),
+                    "is_custom": int(c.get("is_custom", 0)),
+                }
+                for c in categories
+            ],
+        )
+        conn.executemany(
+            "INSERT INTO budgets (category_id, monthly_limit) VALUES (?, ?)",
+            [(cid, max(0, int(val))) for cid, val in budgets.items()],
+        )
+
+        all_txs = []
+        for idx, tx in enumerate(active_transactions):
+            all_txs.append(
+                {
+                    "id": tx["id"],
+                    "type": tx["type"],
+                    "category": tx["category"],
+                    "amount": int(tx["amount"]),
+                    "date": tx["date"],
+                    "desc": tx["desc"],
+                    "note": tx.get("note", ""),
+                    "payment_mode": tx.get("payment_mode", "Tiền mặt"),
+                    "created_at": int(tx.get("created_at") or (now - idx)),
+                    "deleted_at": None,
+                }
+            )
+        for tx in trash_transactions:
+            del_ts = int(tx.get("deleted_at") or now)
+            if del_ts < cutoff:
+                continue
+            all_txs.append(
+                {
+                    "id": tx["id"],
+                    "type": tx["type"],
+                    "category": tx["category"],
+                    "amount": int(tx["amount"]),
+                    "date": tx["date"],
+                    "desc": tx["desc"],
+                    "note": tx.get("note", ""),
+                    "payment_mode": tx.get("payment_mode", "Tiền mặt"),
+                    "created_at": int(tx.get("created_at") or now),
+                    "deleted_at": del_ts,
+                }
+            )
+
+        conn.executemany(
+            """
+            INSERT INTO transactions (id, type, category, amount, date, desc, note, payment_mode, created_at, deleted_at)
+            VALUES (:id, :type, :category, :amount, :date, :desc, :note, :payment_mode, :created_at, :deleted_at)
+            """,
+            all_txs,
+        )
+        conn.commit()
 
 
 def add_transaction(
@@ -445,15 +401,16 @@ def add_transaction(
     date: str,
     desc: str,
     note: str = "",
+    payment_mode: str = "Chuyển khoản ngân hàng",
 ) -> str:
     tx_id = f"tx_{int(time.time() * 1000)}"
     with get_connection() as conn:
         conn.execute(
             """
-            INSERT INTO transactions (id, type, category, amount, date, desc, note, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO transactions (id, type, category, amount, date, desc, note, payment_mode, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (tx_id, tx_type, category, int(amount), date, desc.strip(), note.strip(), int(time.time())),
+            (tx_id, tx_type, category, int(amount), date, desc.strip(), note.strip(), payment_mode, int(time.time())),
         )
         conn.commit()
     return tx_id
@@ -467,15 +424,16 @@ def update_transaction(
     date: str,
     desc: str,
     note: str = "",
+    payment_mode: str = "Chuyển khoản ngân hàng",
 ) -> None:
     with get_connection() as conn:
         conn.execute(
             """
             UPDATE transactions
-            SET type = ?, category = ?, amount = ?, date = ?, desc = ?, note = ?
+            SET type = ?, category = ?, amount = ?, date = ?, desc = ?, note = ?, payment_mode = ?
             WHERE id = ?
             """,
-            (tx_type, category, int(amount), date, desc.strip(), note.strip(), tx_id),
+            (tx_type, category, int(amount), date, desc.strip(), note.strip(), payment_mode, tx_id),
         )
         conn.commit()
 
@@ -483,4 +441,27 @@ def update_transaction(
 def delete_transaction(tx_id: str) -> None:
     with get_connection() as conn:
         conn.execute("DELETE FROM transactions WHERE id = ?", (tx_id,))
+        conn.commit()
+
+
+def restore_transaction(tx: dict[str, Any]) -> None:
+    """Khôi phục lại giao dịch vừa xóa vào SQLite (Hoàn tác)."""
+    with get_connection() as conn:
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO transactions (id, type, category, amount, date, desc, note, payment_mode, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                tx["id"],
+                tx["type"],
+                tx["category"],
+                int(tx["amount"]),
+                tx["date"],
+                tx["desc"],
+                tx.get("note", ""),
+                tx.get("payment_mode", "Tiền mặt"),
+                int(tx.get("created_at") or time.time()),
+            ),
+        )
         conn.commit()
