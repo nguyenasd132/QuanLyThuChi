@@ -9,7 +9,9 @@ Quy trình RAG thực tế:
 
 from __future__ import annotations
 
+import json
 import os
+import urllib.request
 from typing import Any
 
 from dotenv import load_dotenv
@@ -19,6 +21,23 @@ from sklearn.metrics.pairwise import cosine_similarity
 import analytics
 
 load_dotenv()
+
+OLLAMA_BASE_URL = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/")
+DEFAULT_OLLAMA_MODELS = ["qwen2.5:3b", "qwen2.5:7b", "gemma3:4b", "qwen2.5:1.5b"]
+
+
+def list_ollama_models() -> tuple[bool, list[str]]:
+    """Kiểm tra Ollama có đang chạy cục bộ không và lấy danh sách model đã tải."""
+    try:
+        req = urllib.request.Request(f"{OLLAMA_BASE_URL}/api/tags", method="GET")
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(req, timeout=1.5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        installed = [m["name"] for m in data.get("models", []) if m.get("name")]
+        merged = list(dict.fromkeys(installed + DEFAULT_OLLAMA_MODELS))
+        return True, merged
+    except Exception:
+        return False, list(DEFAULT_OLLAMA_MODELS)
 
 
 class FinancialRagEngine:
@@ -230,55 +249,113 @@ class FinancialRagEngine:
         return results
 
 
+def _build_rag_prompt(query: str, context_block: str) -> str:
+    return (
+        "Bạn là chuyên gia phân tích tài chính cá nhân và khoa học dữ liệu (Data Scientist). "
+        "Hãy trả lời câu hỏi của người dùng bằng tiếng Việt rõ ràng, súc tích, có gạch đầu dòng và "
+        "CHỈ DỰA TRÊN ngữ cảnh RAG được truy xuất từ cơ sở dữ liệu SQLite + kết quả EDA/ML dưới đây. "
+        "Trích dẫn con số cụ thể và đưa ra 2–3 khuyến nghị hành động thiết thực.\n\n"
+        f"=== NGỮ CẢNH RAG ĐÃ TRUY XUẤT ===\n{context_block}\n\n"
+        f"=== CÂU HỎI ===\n{query}"
+    )
+
+
+def _call_ollama_chat(prompt: str, model_name: str) -> str:
+    payload = json.dumps(
+        {
+            "model": model_name,
+            "messages": [
+                {"role": "system", "content": "Bạn là trợ lý phân tích tài chính cá nhân chuyên nghiệp, trả lời tiếng Việt súc tích, chính xác số liệu."},
+                {"role": "user", "content": prompt},
+            ],
+            "stream": False,
+            "options": {"temperature": 0.3},
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        f"{OLLAMA_BASE_URL}/api/chat",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with opener.open(req, timeout=90) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return (data.get("message", {}).get("content") or "").strip()
+
+
 def ask_rag_llm(
     query: str,
     rag_engine: FinancialRagEngine,
+    provider: str = "ollama",
     api_key: str = "",
+    ollama_model: str = "qwen2.5:3b",
     top_k: int = 5,
 ) -> dict[str, Any]:
-    """Chạy RAG Retrieval + gọi Gemini LLM (hoặc Local RAG Synthesis nếu chưa có API key)."""
+    """Chạy RAG Retrieval + gọi Ollama Local LLM / Gemini API / Local RAG Synthesis."""
     retrieved = rag_engine.retrieve(query, top_k=top_k)
     context_block = "\n\n".join(
         f"[{r['id']} | {r['tag']} | sim={r['score']}] {r['title']}:\n{r['content']}"
         for r in retrieved
     )
+    prompt = _build_rag_prompt(query, context_block)
 
-    resolved_key = (api_key or "").strip() or os.getenv("GEMINI_API_KEY", "").strip()
-
-    if resolved_key:
+    # 1. Local LLM via Ollama
+    if provider == "ollama":
         try:
-            from google import genai
-
-            client = genai.Client(api_key=resolved_key)
-            prompt = (
-                "Bạn là chuyên gia phân tích tài chính cá nhân và khoa học dữ liệu (Data Scientist). "
-                "Hãy trả lời câu hỏi của người dùng bằng tiếng Việt rõ ràng, súc tích, có gạch đầu dòng và "
-                "CHỈ DỰA TRÊN ngữ cảnh RAG được truy xuất từ cơ sở dữ liệu SQLite + kết quả EDA/ML dưới đây. "
-                "Trích dẫn con số cụ thể và đưa ra 2–3 khuyến nghị hành động thiết thực.\n\n"
-                f"=== NGỮ CẢNH RAG ĐÃ TRUY XUẤT ===\n{context_block}\n\n"
-                f"=== CÂU HỎI ===\n{query}"
-            )
-            resp = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=prompt,
-            )
-            answer_text = (resp.text or "").strip()
+            answer_text = _call_ollama_chat(prompt, ollama_model)
             if answer_text:
                 return {
-                    "mode": "Gemini 2.5 Flash (RAG + LLM)",
+                    "mode": f"Ollama Local LLM ({ollama_model}) + RAG",
                     "answer": answer_text,
                     "retrieved": retrieved,
                 }
         except Exception as exc:
-            fallback_note = f"*(Không gọi được Gemini API: `{type(exc).__name__}` — tự động chuyển sang tổng hợp RAG cục bộ)*\n\n"
+            hint = (
+                f"*(Chưa kết nối được Ollama `{ollama_model}` — hãy bật Ollama và chạy `ollama pull {ollama_model}`. "
+                f"Lỗi: `{type(exc).__name__}`. Tự động dùng Local RAG)*\n\n"
+            )
             return {
-                "mode": "Local RAG Synthesis (Fallback)",
-                "answer": fallback_note + _local_rag_synthesis(query, retrieved),
+                "mode": "Local RAG Synthesis (Ollama Fallback)",
+                "answer": hint + _local_rag_synthesis(query, retrieved),
                 "retrieved": retrieved,
             }
 
+    # 2. Gemini API
+    if provider == "gemini":
+        resolved_key = (api_key or "").strip() or os.getenv("GEMINI_API_KEY", "").strip()
+        if resolved_key:
+            try:
+                from google import genai
+
+                client = genai.Client(api_key=resolved_key)
+                resp = client.models.generate_content(
+                    model="gemini-2.5-flash",
+                    contents=prompt,
+                )
+                answer_text = (resp.text or "").strip()
+                if answer_text:
+                    return {
+                        "mode": "Gemini 2.5 Flash (RAG + LLM)",
+                        "answer": answer_text,
+                        "retrieved": retrieved,
+                    }
+            except Exception as exc:
+                fallback_note = f"*(Không gọi được Gemini API: `{type(exc).__name__}` — tự động dùng Local RAG)*\n\n"
+                return {
+                    "mode": "Local RAG Synthesis (Gemini Fallback)",
+                    "answer": fallback_note + _local_rag_synthesis(query, retrieved),
+                    "retrieved": retrieved,
+                }
+        return {
+            "mode": "Local RAG Synthesis (Chưa nhập Gemini API Key)",
+            "answer": _local_rag_synthesis(query, retrieved),
+            "retrieved": retrieved,
+        }
+
+    # 3. Direct Local RAG Synthesis
     return {
-        "mode": "Local RAG Synthesis (Chưa cấu hình Gemini API Key)",
+        "mode": "Local RAG Synthesis (Offline)",
         "answer": _local_rag_synthesis(query, retrieved),
         "retrieved": retrieved,
     }

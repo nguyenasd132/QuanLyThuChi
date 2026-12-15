@@ -6,7 +6,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Any
 
-from nicegui import ui
+from nicegui import run, ui
 
 import analytics
 import database as db
@@ -122,6 +122,8 @@ class AppState:
     period: str = "YEAR-2026"
     trend_mode: str = "monthly"
     kmeans_k: int = 4
+    llm_provider: str = "ollama"  # "ollama" | "gemini" | "local"
+    ollama_model: str = "qwen2.5:3b"
     gemini_api_key: str = ""
     chat_history: list[dict[str, Any]] = field(default_factory=list)
     search: str = ""
@@ -2307,33 +2309,60 @@ def index_page() -> None:
             iso_res=iso_res,
         )
 
+        ollama_online, ollama_models = rag_llm.list_ollama_models()
+        if state.ollama_model not in ollama_models and ollama_models:
+            state.ollama_model = ollama_models[0]
+
         with ai_chat_dialog, ui.card().classes("w-full max-w-[680px] p-0 rounded-2xl overflow-hidden flex flex-col"):
             # Header
             with ui.row().classes("w-full items-center justify-between px-5 py-3.5 bg-[#0037B0] text-white"):
                 with ui.row().classes("items-center gap-2.5"):
                     ms_icon("auto_awesome", 22, "#FFFFFF")
                     with ui.column().classes("gap-0"):
-                        ui.label("Trợ lý Tài chính AI (RAG + Gemini LLM)").classes("font-display text-[17px] font-semibold leading-tight")
-                        ui.label(f"Kho tri thức RAG: {kb_count} tài liệu từ SQLite · EDA · K-Means · Isolation Forest").classes(
-                            "text-[11px] text-[#DCE1FF]"
-                        )
+                        ui.label("Trợ lý Tài chính AI (RAG + LLM)").classes("font-display text-[17px] font-semibold leading-tight")
+                        status_txt = "Ollama sẵn sàng" if ollama_online else "Ollama chưa bật (dùng Gemini hoặc Local RAG)"
+                        ui.label(f"Kho RAG: {kb_count} tài liệu · {status_txt}").classes("text-[11px] text-[#DCE1FF]")
                 ui.button(icon="close", on_click=ai_chat_dialog.close).props("flat round dense").classes("text-white")
 
-            # Optional API Key bar
-            with ui.row().classes("w-full items-center justify-between gap-2 px-5 py-2.5 bg-[#F6F8FB] border-b border-[#E0E5F0]"):
+            # Provider & Model/Key Config Bar
+            with ui.row().classes("w-full items-center justify-between gap-2 px-5 py-2.5 bg-[#F6F8FB] border-b border-[#E0E5F0] flex-wrap"):
+                prov_sel = ui.select(
+                    options={
+                        "ollama": "Ollama (Local LLM)",
+                        "gemini": "Gemini 2.5 Flash",
+                        "local": "Local RAG (Offline)",
+                    },
+                    value=state.llm_provider,
+                    label="Nguồn AI",
+                ).props("outlined dense").classes("w-[165px] bg-white text-xs")
+
+                ollama_sel = ui.select(
+                    options=ollama_models,
+                    value=state.ollama_model,
+                    label="Model Ollama",
+                ).props("outlined dense").classes("flex-1 min-w-[150px] bg-white text-xs")
+                ollama_sel.on_value_change(lambda e: setattr(state, "ollama_model", e.value or "qwen2.5:3b"))
+
                 key_in = ui.input(
                     value=state.gemini_api_key,
                     password=True,
                     password_toggle_button=True,
-                    placeholder="Gemini API Key (tùy chọn — để trống dùng Local RAG)",
-                ).props("outlined dense").classes("flex-1 bg-white text-xs")
+                    placeholder="Nhập Gemini API Key (AIza...)",
+                ).props("outlined dense").classes("flex-1 min-w-[160px] bg-white text-xs")
                 key_in.on_value_change(lambda e: setattr(state, "gemini_api_key", e.value or ""))
 
+                def sync_provider_inputs() -> None:
+                    p = state.llm_provider
+                    ollama_sel.set_visibility(p == "ollama")
+                    key_in.set_visibility(p == "gemini")
+
+                prov_sel.on_value_change(lambda e: (setattr(state, "llm_provider", e.value or "ollama"), sync_provider_inputs()))
+                sync_provider_inputs()
+
                 ui.button(
-                    "Xóa hội thoại",
                     icon="delete_sweep",
                     on_click=lambda: (state.chat_history.clear(), render_chat_messages()),
-                ).props("flat no-caps dense").classes("text-xs text-[#747686]")
+                ).props("flat round dense").classes("text-[#747686]").tooltip("Xóa lịch sử hội thoại")
 
             # Messages area
             chat_scroll = ui.scroll_area().classes("w-full h-[380px] px-5 py-4 bg-white")
@@ -2398,21 +2427,35 @@ def index_page() -> None:
                         "outlined dense"
                     ).classes("flex-1 bg-white")
 
-                    def send_chat(custom_q: str | None = None) -> None:
+                    async def send_chat(custom_q: str | None = None) -> None:
                         q_val = (custom_q if custom_q is not None else (chat_input.value or "")).strip()
                         if not q_val:
                             return
                         chat_input.value = ""
-                        res = rag_llm.ask_rag_llm(
-                            query=q_val,
-                            rag_engine=rag_engine,
-                            api_key=state.gemini_api_key,
-                            top_k=5,
-                        )
-                        state.chat_history.append({"query": q_val, "response": res})
+                        placeholder_turn = {
+                            "query": q_val,
+                            "response": {
+                                "mode": f"Đang sinh phản hồi ({state.llm_provider})...",
+                                "answer": "_Đang truy xuất ngữ cảnh RAG và phân tích..._",
+                                "retrieved": [],
+                            },
+                        }
+                        state.chat_history.append(placeholder_turn)
                         render_chat_messages()
 
-                    chat_input.on("keydown.enter", lambda: send_chat())
+                        res = await run.io_bound(
+                            rag_llm.ask_rag_llm,
+                            q_val,
+                            rag_engine,
+                            state.llm_provider,
+                            state.gemini_api_key,
+                            state.ollama_model,
+                            5,
+                        )
+                        placeholder_turn["response"] = res
+                        render_chat_messages()
+
+                    chat_input.on("keydown.enter", send_chat)
                     ui.button(icon="send", on_click=lambda: send_chat()).props("unelevated round").classes(
                         "bg-[#0037B0] text-white"
                     )
@@ -2420,9 +2463,9 @@ def index_page() -> None:
             render_chat_messages()
         ai_chat_dialog.open()
 
-    # Floating round AI button at bottom-right corner (desktop/tablet; narrow mobile uses bottom nav bar)
+    # Floating round AI button at bottom-right corner (always visible on Overview page)
     ai_fab_btn = ui.button(icon="auto_awesome", on_click=open_ai_chat_dialog).props("fab").classes(
-        "hidden md:flex fixed bottom-6 right-6 z-50 bg-[#0037B0] hover:bg-[#1D4ED8] text-white shadow-xl"
+        "fixed bottom-20 md:bottom-6 right-6 z-50 bg-[#0037B0] hover:bg-[#1D4ED8] text-white shadow-xl"
     ).tooltip("Mở hội thoại Trợ lý AI (RAG + LLM)")
 
     # Mobile Fixed Bottom Navigation Bar (< 768px)
