@@ -184,34 +184,69 @@ def compute_trend_buckets(
     period: str,
     mode: str,
 ) -> dict[str, Any]:
+    weekday_short = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+
     if mode == "weekly":
-        week_dates = [
-            ("2026-12-09", "T4", "T4 (09/12)"),
-            ("2026-12-10", "T5", "T5 (10/12)"),
-            ("2026-12-11", "T6", "T6 (11/12)"),
-            ("2026-12-12", "T7", "T7 (12/12)"),
-            ("2026-12-13", "CN", "CN (13/12)"),
-            ("2026-12-14", "T2", "T2 (14/12)"),
-            ("2026-12-15", "T3", "T3 (15/12)"),
-        ]
+        if len(period) == 10:
+            try:
+                end_dt = date.fromisoformat(period)
+            except ValueError:
+                end_dt = date(2026, 12, 15)
+        else:
+            p_txs = get_period_transactions(transactions, period)
+            if p_txs:
+                latest_iso = max(t["date"] for t in p_txs)
+                end_dt = date.fromisoformat(latest_iso)
+            elif period == "Q4-2026":
+                end_dt = date(2026, 12, 15)
+            else:
+                try:
+                    y, m = map(int, period.split("-"))
+                    next_m = date(y + (1 if m == 12 else 0), 1 if m == 12 else m + 1, 1)
+                    end_dt = next_m - timedelta(days=1)
+                except ValueError:
+                    end_dt = date(2026, 12, 15)
+
+        start_dt = end_dt - timedelta(days=6)
         buckets = []
-        for dt_str, short_lbl, full_lbl in week_dates:
+        for offset in range(7):
+            cur = start_dt + timedelta(days=offset)
+            dt_str = cur.isoformat()
+            wd = weekday_short[cur.weekday()]
             d_txs = [t for t in transactions if t["date"] == dt_str]
             buckets.append(
                 {
-                    "label": short_lbl,
-                    "full_label": full_lbl,
+                    "label": f"{wd}\n{cur.strftime('%d/%m')}",
+                    "full_label": f"{wd} ({cur.strftime('%d/%m/%Y')})",
                     "income": sum(t["amount"] for t in d_txs if t["type"] == "income"),
                     "expense": sum(t["amount"] for t in d_txs if t["type"] == "expense"),
                 }
             )
         return {
-            "subtitle": "Biến động chi tiêu & thu nhập 7 ngày gần nhất (09/12 – 15/12/2026)",
+            "subtitle": f"Biến động thu – chi 7 ngày ({start_dt.strftime('%d/%m')} – {end_dt.strftime('%d/%m/%Y')})",
             "buckets": buckets,
         }
 
     if mode == "monthly":
-        target_month = "2026-12" if period == "Q4-2026" else period[:7]
+        if period == "Q4-2026":
+            months = ["2026-10", "2026-11", "2026-12"]
+            buckets = []
+            for ym in months:
+                m_txs = [t for t in transactions if t["date"].startswith(ym)]
+                buckets.append(
+                    {
+                        "label": f"Tháng {int(ym[5:7])}",
+                        "full_label": f"Tháng {ym[5:7]}/2026",
+                        "income": sum(t["amount"] for t in m_txs if t["type"] == "income"),
+                        "expense": sum(t["amount"] for t in m_txs if t["type"] == "expense"),
+                    }
+                )
+            return {
+                "subtitle": "Biến động thu – chi theo tháng trong Quý 4/2026",
+                "buckets": buckets,
+            }
+
+        target_month = period[:7]
         month_txs = [t for t in transactions if t["date"].startswith(target_month)]
         year_str, month_str = target_month.split("-")
         weeks = [
@@ -230,7 +265,7 @@ def compute_trend_buckets(
                         wk["expense"] += tx["amount"]
                     break
         return {
-            "subtitle": f"Biến động chi tiêu & thu nhập trong Tháng {int(month_str)}/{year_str}",
+            "subtitle": f"Biến động thu – chi theo tuần trong Tháng {int(month_str)}/{year_str}",
             "buckets": [
                 {k: wk[k] for k in ("label", "full_label", "income", "expense")}
                 for wk in weeks
@@ -238,7 +273,7 @@ def compute_trend_buckets(
         }
 
     target_year = "2026" if period == "Q4-2026" else period[:4]
-    months = [f"{target_year}-{m:02d}" for m in range(7, 13)]
+    months = [f"{target_year}-{m:02d}" for m in range(1, 13)]
     buckets = []
     for ym in months:
         m_txs = [t for t in transactions if t["date"].startswith(ym)]
@@ -251,7 +286,7 @@ def compute_trend_buckets(
             }
         )
     return {
-        "subtitle": f"Biến động chi tiêu & thu nhập trong năm {target_year} (Tháng 07 – 12)",
+        "subtitle": f"Biến động thu – chi cả năm {target_year} (Tháng 01 – 12)",
         "buckets": buckets,
     }
 

@@ -87,6 +87,7 @@ class AppState:
     type_filter: str = "all"
     category_filter: str = "all"
     sort_by: str = "date-desc"
+    ledger_limit: int = 80
     transactions: list[dict[str, Any]] = field(default_factory=list)
     budgets: dict[str, int] = field(default_factory=dict)
     expense_categories: list[dict[str, Any]] = field(default_factory=list)
@@ -131,7 +132,7 @@ def index_page() -> None:
         state.reload()
         render_header_controls.refresh()
         render_kpi_strip.refresh()
-        render_trend_card.refresh()
+        update_trend_card()
         render_spending_card.refresh()
         render_budget_card.refresh()
         render_insights_card.refresh()
@@ -477,15 +478,16 @@ def index_page() -> None:
                 ms_icon("database", 22, "#0037B0")
                 ui.label("Nạp lại dữ liệu mẫu demo").classes("font-display text-[18px] font-semibold text-[#1A1B23]")
             ui.label(
-                "Khôi phục bộ dữ liệu mẫu gồm 56 giao dịch (Tháng 07–12/2026), 9 danh mục và 6 hạn mức ngân sách vào SQLite."
+                "Khôi phục bộ dữ liệu mẫu gồm 1.000 giao dịch (01/01/2026 – 15/12/2026), 9 danh mục và 6 hạn mức ngân sách vào SQLite."
             ).classes("text-sm text-[#434655] leading-relaxed")
 
             def confirm_reset() -> None:
-                stats = db.reset_demo_data()
+                stats = db.reset_demo_data(total_transactions=1000)
                 state.period = "2026-12"
                 state.search = ""
                 state.type_filter = "all"
                 state.category_filter = "all"
+                state.ledger_limit = 80
                 demo_dialog.close()
                 refresh_all()
                 ui.notify(
@@ -648,18 +650,74 @@ def index_page() -> None:
         with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"):
             # LEFT 7 COLUMNS: Charts & Budget
             with ui.column().classes("lg:col-span-7 w-full gap-6"):
-                # 2A. Trend Chart Card
-                @ui.refreshable
-                def render_trend_card() -> None:
+                # 2A. Trend Chart Card (persistent EChart instance for reliable live updates)
+                def build_trend_chart_options() -> tuple[str, dict[str, Any]]:
                     trend_data = analytics.compute_trend_buckets(state.transactions, state.period, state.trend_mode)
                     buckets = trend_data["buckets"]
+                    income_vals = [round(b["income"] / 1_000_000, 2) for b in buckets]
+                    expense_vals = [round(b["expense"] / 1_000_000, 2) for b in buckets]
+                    opts = {
+                        "animationDuration": 350,
+                        "tooltip": {
+                            "trigger": "axis",
+                            "axisPointer": {"type": "shadow"},
+                            "backgroundColor": "#1A1B23",
+                            "borderWidth": 0,
+                            "textStyle": {"color": "#F6F8FB", "fontFamily": "Source Sans 3"},
+                            "valueFormatter": None,
+                        },
+                        "legend": {
+                            "top": 0,
+                            "right": 0,
+                            "textStyle": {"color": "#434655", "fontSize": 12},
+                            "icon": "circle",
+                        },
+                        "grid": {"left": "2%", "right": "2%", "bottom": "4%", "top": "16%", "containLabel": True},
+                        "xAxis": {
+                            "type": "category",
+                            "data": [b["label"] for b in buckets],
+                            "axisLine": {"lineStyle": {"color": "#E0E5F0"}},
+                            "axisLabel": {"color": "#434655", "fontSize": 11, "interval": 0},
+                        },
+                        "yAxis": {
+                            "type": "value",
+                            "name": "triệu ₫",
+                            "nameTextStyle": {"color": "#747686", "fontSize": 11, "padding": [0, 0, 0, 8]},
+                            "splitLine": {"lineStyle": {"color": "#F0F3F9", "type": "dashed"}},
+                            "axisLabel": {
+                                "color": "#747686",
+                                "fontSize": 11,
+                                "formatter": "{value}tr",
+                            },
+                        },
+                        "series": [
+                            {
+                                "name": "Thu nhập (tr ₫)",
+                                "type": "bar",
+                                "barMaxWidth": 26,
+                                "itemStyle": {"color": "#15803D", "borderRadius": [6, 6, 0, 0]},
+                                "data": income_vals,
+                            },
+                            {
+                                "name": "Chi tiêu (tr ₫)",
+                                "type": "bar",
+                                "barMaxWidth": 26,
+                                "itemStyle": {"color": "#0037B0", "borderRadius": [6, 6, 0, 0]},
+                                "data": expense_vals,
+                            },
+                        ],
+                    }
+                    opts["tooltip"].pop("valueFormatter", None)
+                    return trend_data["subtitle"], opts
 
-                    with ui.element("div").classes("app-card w-full p-5 flex flex-col gap-4"):
-                        with ui.row().classes("w-full items-start justify-between gap-3 flex-wrap"):
-                            with ui.column().classes("gap-0.5"):
-                                ui.label("Xu hướng Thu – Chi").classes("font-display text-[19px] font-semibold text-[#1A1B23]")
-                                ui.label(trend_data["subtitle"]).classes("text-xs text-[#747686]")
+                with ui.element("div").classes("app-card w-full p-5 flex flex-col gap-4"):
+                    with ui.row().classes("w-full items-start justify-between gap-3 flex-wrap"):
+                        with ui.column().classes("gap-0.5"):
+                            ui.label("Xu hướng Thu – Chi").classes("font-display text-[19px] font-semibold text-[#1A1B23]")
+                            trend_subtitle_lbl = ui.label("").classes("text-xs text-[#747686]")
 
+                        @ui.refreshable
+                        def render_trend_mode_buttons() -> None:
                             with ui.row().classes("bg-[#F0F3F9] p-1 rounded-xl gap-1"):
                                 for mode_key, mode_lbl in [("weekly", "Tuần"), ("monthly", "Tháng"), ("yearly", "Năm")]:
                                     active = state.trend_mode == mode_key
@@ -670,59 +728,22 @@ def index_page() -> None:
                                     )
                                     ui.button(
                                         mode_lbl,
-                                        on_click=lambda _, mk=mode_key: (setattr(state, "trend_mode", mk), render_trend_card.refresh()),
+                                        on_click=lambda _, mk=mode_key: (setattr(state, "trend_mode", mk), update_trend_card()),
                                     ).props("flat no-caps dense").classes(cls)
 
-                        chart_opts = {
-                            "tooltip": {
-                                "trigger": "axis",
-                                "axisPointer": {"type": "shadow"},
-                                "backgroundColor": "#1A1B23",
-                                "borderWidth": 0,
-                                "textStyle": {"color": "#F6F8FB", "fontFamily": "Source Sans 3"},
-                            },
-                            "legend": {
-                                "top": 0,
-                                "right": 0,
-                                "textStyle": {"color": "#434655", "fontSize": 12},
-                                "icon": "circle",
-                            },
-                            "grid": {"left": "2%", "right": "2%", "bottom": "4%", "top": "16%", "containLabel": True},
-                            "xAxis": {
-                                "type": "category",
-                                "data": [b["label"] for b in buckets],
-                                "axisLine": {"lineStyle": {"color": "#E0E5F0"}},
-                                "axisLabel": {"color": "#434655", "fontSize": 12},
-                            },
-                            "yAxis": {
-                                "type": "value",
-                                "splitLine": {"lineStyle": {"color": "#F0F3F9", "type": "dashed"}},
-                                "axisLabel": {
-                                    "color": "#747686",
-                                    "fontSize": 11,
-                                    ":formatter": "val => val >= 1000000 ? (val/1000000).toFixed(1).replace('.0','') + 'tr' : (val >= 1000 ? Math.round(val/1000) + 'k' : val)",
-                                },
-                            },
-                            "series": [
-                                {
-                                    "name": "Thu nhập",
-                                    "type": "bar",
-                                    "barMaxWidth": 24,
-                                    "itemStyle": {"color": "#15803D", "borderRadius": [6, 6, 0, 0]},
-                                    "data": [b["income"] for b in buckets],
-                                },
-                                {
-                                    "name": "Chi tiêu",
-                                    "type": "bar",
-                                    "barMaxWidth": 24,
-                                    "itemStyle": {"color": "#0037B0", "borderRadius": [6, 6, 0, 0]},
-                                    "data": [b["expense"] for b in buckets],
-                                },
-                            ],
-                        }
-                        ui.echart(chart_opts).classes("w-full h-[260px]")
+                        render_trend_mode_buttons()
 
-                render_trend_card()
+                    init_sub, init_opts = build_trend_chart_options()
+                    trend_subtitle_lbl.set_text(init_sub)
+                    trend_chart = ui.echart(init_opts).classes("w-full h-[270px]")
+
+                def update_trend_card() -> None:
+                    sub, new_opts = build_trend_chart_options()
+                    trend_subtitle_lbl.set_text(sub)
+                    render_trend_mode_buttons.refresh()
+                    trend_chart.options.clear()
+                    trend_chart.options.update(new_opts)
+                    trend_chart.update()
 
                 # 2B. Spending Structure Card
                 @ui.refreshable
@@ -1000,14 +1021,17 @@ def index_page() -> None:
                                     "outline no-caps dense"
                                 ).classes("text-xs text-[#0037B0] border-[#C4C5D7] px-3 rounded-lg")
                         else:
+                            visible_txs = filtered[: state.ledger_limit]
+                            has_more = len(filtered) > len(visible_txs)
+
                             with ui.scroll_area().classes("w-full h-[520px] pr-2"):
                                 grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
                                 if state.sort_by == "date-desc":
-                                    for tx in filtered:
+                                    for tx in visible_txs:
                                         grouped[tx["date"]].append(tx)
                                     groups = list(grouped.items())
                                 else:
-                                    groups = [("all", filtered)]
+                                    groups = [("all", visible_txs)]
 
                                 with ui.column().classes("w-full gap-4"):
                                     for group_key, tx_list in groups:
@@ -1068,6 +1092,18 @@ def index_page() -> None:
                                                         ).classes("text-[#8E90A0] hover:text-[#BA1A1A]").on(
                                                             "click.stop", quick_delete
                                                         )
+
+                                    if has_more:
+                                        with ui.row().classes("w-full justify-center py-2"):
+                                            ui.button(
+                                                f"Xem thêm ({len(filtered) - len(visible_txs)} giao dịch còn lại)",
+                                                on_click=lambda: (
+                                                    setattr(state, "ledger_limit", state.ledger_limit + 100),
+                                                    render_ledger_card.refresh(),
+                                                ),
+                                            ).props("outline no-caps dense").classes(
+                                                "text-xs font-semibold text-[#0037B0] border-[#C4C5D7] px-4 rounded-lg"
+                                            )
 
                 render_ledger_card()
 
