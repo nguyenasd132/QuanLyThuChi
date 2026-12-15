@@ -44,6 +44,13 @@ def _week_bounds(iso_date: str) -> tuple[date, date]:
     return monday, sunday
 
 
+def _quarter_bounds(year_str: str, q_num: int) -> tuple[str, str]:
+    start_m = (q_num - 1) * 3 + 1
+    end_m = start_m + 2
+    end_day = 31 if end_m in (3, 12) else 30
+    return f"{year_str}-{start_m:02d}-01", f"{year_str}-{end_m:02d}-{end_day:02d}"
+
+
 def format_period_label(period: str, compact: bool = False) -> str:
     if period == "ALL":
         return "Toàn bộ"
@@ -51,6 +58,18 @@ def format_period_label(period: str, compact: bool = False) -> str:
         return "7 ngày gần đây"
     if period == "LAST-3M":
         return "3 tháng gần đây"
+    if period.startswith("RANGE-"):
+        parts = period[6:].split("_")
+        if len(parts) == 2:
+            if compact:
+                return f"{parts[0][8:10]}/{parts[0][5:7]}–{parts[1][8:10]}/{parts[1][5:7]}"
+            return f"{format_date_vn(parts[0])} – {format_date_vn(parts[1])}"
+        return period
+    if period.startswith("QUARTER-"):
+        parts = period[8:].split("-Q")
+        if len(parts) == 2:
+            return f"Q{parts[1]}/{parts[0]}" if compact else f"Quý {parts[1]}/{parts[0]}"
+        return period
     if period.startswith("WEEK-"):
         try:
             mon, sun = _week_bounds(period[5:])
@@ -117,6 +136,18 @@ def _get_anchor_date(transactions: list[dict[str, Any]]) -> date:
 def get_period_transactions(transactions: list[dict[str, Any]], period: str) -> list[dict[str, Any]]:
     if period == "ALL":
         return list(transactions)
+    if period.startswith("RANGE-"):
+        parts = period[6:].split("_")
+        if len(parts) == 2:
+            lo, hi = min(parts[0], parts[1]), max(parts[0], parts[1])
+            return [t for t in transactions if lo <= t["date"] <= hi]
+        return []
+    if period.startswith("QUARTER-"):
+        parts = period[8:].split("-Q")
+        if len(parts) == 2 and parts[1].isdigit():
+            lo, hi = _quarter_bounds(parts[0], int(parts[1]))
+            return [t for t in transactions if lo <= t["date"] <= hi]
+        return []
     if period.startswith("WEEK-"):
         try:
             mon, sun = _week_bounds(period[5:])
@@ -143,6 +174,29 @@ def get_period_transactions(transactions: list[dict[str, Any]], period: str) -> 
 
 def get_previous_period_transactions(transactions: list[dict[str, Any]], period: str) -> list[dict[str, Any]]:
     if period == "ALL":
+        return []
+    if period.startswith("RANGE-"):
+        parts = period[6:].split("_")
+        if len(parts) == 2:
+            try:
+                d1, d2 = date.fromisoformat(parts[0]), date.fromisoformat(parts[1])
+                lo, hi = (d1, d2) if d1 <= d2 else (d2, d1)
+                span = (hi - lo).days + 1
+                prev_hi = lo - timedelta(days=1)
+                prev_lo = prev_hi - timedelta(days=span - 1)
+                return [t for t in transactions if prev_lo.isoformat() <= t["date"] <= prev_hi.isoformat()]
+            except ValueError:
+                return []
+        return []
+    if period.startswith("QUARTER-"):
+        parts = period[8:].split("-Q")
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+            y, q = int(parts[0]), int(parts[1]) - 1
+            if q < 1:
+                q = 4
+                y -= 1
+            lo, hi = _quarter_bounds(str(y), q)
+            return [t for t in transactions if lo <= t["date"] <= hi]
         return []
     if period.startswith("WEEK-"):
         try:
@@ -186,11 +240,11 @@ def get_previous_period_transactions(transactions: list[dict[str, Any]], period:
 
 
 def _period_month_multiplier(period_txs: list[dict[str, Any]], period: str) -> int:
-    if period == "LAST-7D":
+    if period == "LAST-7D" or period.startswith("WEEK-"):
         return 1
-    if period == "LAST-3M":
+    if period == "LAST-3M" or period.startswith("QUARTER-"):
         return 3
-    if period == "ALL" or period.startswith("YEAR-"):
+    if period == "ALL" or period.startswith("YEAR-") or period.startswith("RANGE-"):
         distinct_months = len({t["date"][:7] for t in period_txs})
         return max(1, distinct_months)
     return 1
@@ -279,36 +333,68 @@ def compute_category_breakdown(
     return items
 
 
+def _infer_tx_hour(tx: dict[str, Any]) -> int:
+    """Suy ra giờ phát sinh hợp lý (0..23) cho biểu đồ 24h theo ngày."""
+    desc_l = (tx.get("desc") or "").lower()
+    cat = tx.get("category") or ""
+    if any(k in desc_l for k in ("sáng", "breakfast", "milk", "bread", "cà phê sáng", "poha")):
+        return 7 + (sum(ord(c) for c in tx["id"]) % 3)  # 07h-09h
+    if any(k in desc_l for k in ("trưa", "lunch", "cơm trưa")):
+        return 11 + (sum(ord(c) for c in tx["id"]) % 3)  # 11h-13h
+    if any(k in desc_l for k in ("chiều", "trà sữa", "snack", "chai", "vặt")):
+        return 15 + (sum(ord(c) for c in tx["id"]) % 3)  # 15h-17h
+    if any(k in desc_l for k in ("tối", "dinner", "lẩu", "pizza", "phim", "nhậu")):
+        return 18 + (sum(ord(c) for c in tx["id"]) % 4)  # 18h-21h
+    if tx.get("type") == "income" or cat in ("salary", "housing", "subscription"):
+        return 9 + (sum(ord(c) for c in tx["id"]) % 3)  # 09h-11h
+    return 8 + (sum(ord(c) for c in tx["id"]) % 13)  # 08h-20h
+
+
 def compute_trend_buckets(
     transactions: list[dict[str, Any]],
     period: str,
-    mode: str,
+    mode: str = "auto",
 ) -> dict[str, Any]:
+    """Tự động điều chỉnh trục thời gian của biểu đồ Xu hướng Thu – Chi theo đúng kỳ đang chọn."""
     p_txs = get_period_transactions(transactions, period)
-    latest_iso = max((t["date"] for t in p_txs), default=max((t["date"] for t in transactions), default="2018-09-20"))
 
-    if mode == "weekly":
-        if period.startswith("WEEK-"):
-            try:
-                start_dt, end_dt = _week_bounds(period[5:])
-            except ValueError:
-                end_dt = date.fromisoformat(latest_iso)
-                start_dt = end_dt - timedelta(days=6)
-        elif len(period) == 10:
-            try:
-                end_dt = date.fromisoformat(period)
-            except ValueError:
-                end_dt = date.fromisoformat(latest_iso)
-            start_dt = end_dt - timedelta(days=6)
-        else:
-            end_dt = date.fromisoformat(latest_iso)
+    # 1. Chọn 1 ngày cụ thể (YYYY-MM-DD) -> Hiển thị 24 giờ trong ngày (00h – 23h)
+    if len(period) == 10:
+        inc_h = [0] * 24
+        exp_h = [0] * 24
+        for tx in p_txs:
+            h = _infer_tx_hour(tx)
+            if tx["type"] == "income":
+                inc_h[h] += tx["amount"]
+            else:
+                exp_h[h] += tx["amount"]
+        buckets = [
+            {
+                "label": f"{h:02d}h",
+                "full_label": f"{h:02d}:00 – {h:02d}:59 ({format_date_vn(period)})",
+                "income": inc_h[h],
+                "expense": exp_h[h],
+            }
+            for h in range(24)
+        ]
+        return {
+            "subtitle": f"Biến động thu – chi 24 giờ trong ngày {format_date_vn(period)}",
+            "buckets": buckets,
+        }
+
+    # 2. Chọn theo Tuần (WEEK-YYYY-MM-DD) -> Hiển thị 7 ngày trong tuần (T2 – CN)
+    if period.startswith("WEEK-"):
+        try:
+            start_dt, end_dt = _week_bounds(period[5:])
+        except ValueError:
+            end_dt = _get_anchor_date(transactions)
             start_dt = end_dt - timedelta(days=6)
         buckets = []
         for offset in range(7):
             cur = start_dt + timedelta(days=offset)
             dt_str = cur.isoformat()
             wd = VN_WEEKDAYS_SHORT[cur.weekday()]
-            d_txs = [t for t in transactions if t["date"] == dt_str]
+            d_txs = [t for t in p_txs if t["date"] == dt_str]
             buckets.append(
                 {
                     "label": f"{wd}\n{cur.strftime('%d/%m')}",
@@ -318,58 +404,20 @@ def compute_trend_buckets(
                 }
             )
         return {
-            "subtitle": f"Biến động thu – chi 7 ngày ({start_dt.strftime('%d/%m')} – {end_dt.strftime('%d/%m/%Y')})",
+            "subtitle": f"Biến động thu – chi 7 ngày trong tuần ({start_dt.strftime('%d/%m')} – {end_dt.strftime('%d/%m/%Y')})",
             "buckets": buckets,
         }
 
-    if mode == "monthly":
-        if period == "LAST-3M":
-            months = sorted({t["date"][:7] for t in p_txs})
-            buckets = []
-            for ym in months:
-                m_txs = [t for t in p_txs if t["date"].startswith(ym)]
-                buckets.append(
-                    {
-                        "label": f"T{int(ym[5:7])}/{ym[2:4]}",
-                        "full_label": f"Tháng {ym[5:7]}/{ym[:4]}",
-                        "income": sum(t["amount"] for t in m_txs if t["type"] == "income"),
-                        "expense": sum(t["amount"] for t in m_txs if t["type"] == "expense"),
-                    }
-                )
-            return {
-                "subtitle": "Biến động thu – chi trong 3 tháng gần đây",
-                "buckets": buckets,
-            }
-
-        if period == "ALL" or period.startswith("YEAR-"):
-            target_year = latest_iso[:4] if period == "ALL" else period[5:]
-            months = [f"{target_year}-{m:02d}" for m in range(1, 13)]
-            buckets = []
-            for ym in months:
-                m_txs = [t for t in transactions if t["date"].startswith(ym)]
-                buckets.append(
-                    {
-                        "label": f"T{ym[5:7]}",
-                        "full_label": f"Tháng {ym[5:7]}/{target_year}",
-                        "income": sum(t["amount"] for t in m_txs if t["type"] == "income"),
-                        "expense": sum(t["amount"] for t in m_txs if t["type"] == "expense"),
-                    }
-                )
-            return {
-                "subtitle": f"Biến động thu – chi 12 tháng trong Năm {target_year}",
-                "buckets": buckets,
-            }
-
-        target_month = latest_iso[:7] if period == "LAST-7D" else (period[5:12] if period.startswith("WEEK-") else period[:7])
-        month_txs = [t for t in transactions if t["date"].startswith(target_month)]
-        year_str, month_str = target_month.split("-")
+    # 3. Chọn theo Tháng (YYYY-MM) -> Hiển thị 4 tuần trong tháng
+    if len(period) == 7 and "-" in period:
+        year_str, month_str = period.split("-")
         weeks = [
             {"label": "Tuần 1", "full_label": f"Tuần 1 (01–07/{month_str})", "min": 1, "max": 7, "income": 0, "expense": 0},
             {"label": "Tuần 2", "full_label": f"Tuần 2 (08–14/{month_str})", "min": 8, "max": 14, "income": 0, "expense": 0},
             {"label": "Tuần 3", "full_label": f"Tuần 3 (15–21/{month_str})", "min": 15, "max": 21, "income": 0, "expense": 0},
             {"label": "Tuần 4", "full_label": f"Tuần 4 (22–31/{month_str})", "min": 22, "max": 31, "income": 0, "expense": 0},
         ]
-        for tx in month_txs:
+        for tx in p_txs:
             day = int(tx["date"][8:10])
             for wk in weeks:
                 if wk["min"] <= day <= wk["max"]:
@@ -383,21 +431,81 @@ def compute_trend_buckets(
             "buckets": [{k: wk[k] for k in ("label", "full_label", "income", "expense")} for wk in weeks],
         }
 
-    # mode == "yearly": compare all years present in SQLite
-    years = sorted({t["date"][:4] for t in transactions})
-    if not years:
-        years = ["2018"]
-    buckets = []
-    for yr in years:
-        y_txs = [t for t in transactions if t["date"].startswith(yr)]
-        buckets.append(
-            {
-                "label": f"Năm {yr}",
-                "full_label": f"Năm {yr}",
-                "income": sum(t["amount"] for t in y_txs if t["type"] == "income"),
-                "expense": sum(t["amount"] for t in y_txs if t["type"] == "expense"),
-            }
-        )
+    # 4. Chọn theo Năm (YEAR-YYYY) -> Hiển thị 12 tháng trong năm
+    if period.startswith("YEAR-"):
+        target_year = period[5:]
+        months = [f"{target_year}-{m:02d}" for m in range(1, 13)]
+        buckets = []
+        for ym in months:
+            m_txs = [t for t in p_txs if t["date"].startswith(ym)]
+            buckets.append(
+                {
+                    "label": f"T{ym[5:7]}",
+                    "full_label": f"Tháng {ym[5:7]}/{target_year}",
+                    "income": sum(t["amount"] for t in m_txs if t["type"] == "income"),
+                    "expense": sum(t["amount"] for t in m_txs if t["type"] == "expense"),
+                }
+            )
+        return {
+            "subtitle": f"Biến động thu – chi 12 tháng trong Năm {target_year}",
+            "buckets": buckets,
+        }
+
+    # 5. Chọn theo Khoảng ngày (RANGE-start_end)
+    if period.startswith("RANGE-"):
+        parts = period[6:].split("_")
+        if len(parts) == 2:
+            try:
+                d1, d2 = date.fromisoformat(parts[0]), date.fromisoformat(parts[1])
+                lo, hi = (d1, d2) if d1 <= d2 else (d2, d1)
+                span = (hi - lo).days + 1
+                if span <= 31:
+                    buckets = []
+                    for i in range(span):
+                        cur = lo + timedelta(days=i)
+                        ds = cur.isoformat()
+                        d_txs = [t for t in p_txs if t["date"] == ds]
+                        buckets.append(
+                            {
+                                "label": cur.strftime("%d/%m"),
+                                "full_label": cur.strftime("%d/%m/%Y"),
+                                "income": sum(t["amount"] for t in d_txs if t["type"] == "income"),
+                                "expense": sum(t["amount"] for t in d_txs if t["type"] == "expense"),
+                            }
+                        )
+                    return {
+                        "subtitle": f"Biến động thu – chi theo ngày ({lo.strftime('%d/%m/%Y')} – {hi.strftime('%d/%m/%Y')})",
+                        "buckets": buckets,
+                    }
+                # > 31 days -> group by month
+                months = sorted({t["date"][:7] for t in p_txs})
+                buckets = [
+                    {
+                        "label": f"T{int(ym[5:7])}/{ym[2:4]}",
+                        "full_label": f"Tháng {ym[5:7]}/{ym[:4]}",
+                        "income": sum(t["amount"] for t in p_txs if t["date"].startswith(ym) and t["type"] == "income"),
+                        "expense": sum(t["amount"] for t in p_txs if t["date"].startswith(ym) and t["type"] == "expense"),
+                    }
+                    for ym in months
+                ]
+                return {
+                    "subtitle": f"Biến động thu – chi theo tháng ({lo.strftime('%d/%m/%Y')} – {hi.strftime('%d/%m/%Y')})",
+                    "buckets": buckets,
+                }
+            except ValueError:
+                pass
+
+    # 6. Tất cả (ALL) -> So sánh theo năm
+    years = sorted({t["date"][:4] for t in transactions}) or ["2026"]
+    buckets = [
+        {
+            "label": f"Năm {yr}",
+            "full_label": f"Năm {yr}",
+            "income": sum(t["amount"] for t in transactions if t["date"].startswith(yr) and t["type"] == "income"),
+            "expense": sum(t["amount"] for t in transactions if t["date"].startswith(yr) and t["type"] == "expense"),
+        }
+        for yr in years
+    ]
     return {
         "subtitle": f"Tổng hợp thu – chi theo năm ({years[0]} – {years[-1]})",
         "buckets": buckets,

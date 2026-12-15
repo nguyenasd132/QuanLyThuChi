@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 620" width="1320" height="620">
+  <defs>
+    <style>
+      .bg { fill: #FFFFFF; }
+      .title { font-family: 'Segoe UI', 'Source Sans 3', Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #1A1B23; text-anchor: middle; }
+      .label { font-family: 'Segoe UI', 'Source Sans 3', Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #1A1B23; text-anchor: middle; }
+      .sub { font-family: 'Segoe UI', 'Source Sans 3', Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #434655; text-anchor: middle; }
+      .sub-left { font-family: 'Segoe UI', 'Source Sans 3', Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #434655; text-anchor: start; }
+      .code-title { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #434655; }
+      .code-body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; font-weight: 500; fill: #1A1B23; }
+      .badge-text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #FFFFFF; text-anchor: middle; }
+      .stroke-main { stroke: #1A1B23; stroke-width: 2.2; fill: #FFFFFF; }
+      .arrow-line { stroke: #1A1B23; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    </style>
+    <marker id="arrow" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#1A1B23" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1320" height="620" rx="18" class="bg" />
+
+  <!-- Subtle Header Title -->
+  <text x="660" y="42" class="title">KIẾN TRÚC &amp; QUY TRÌNH HỆ THỐNG QUẢN LÝ THU CHI (PYTHON · SQLITE · EDA · ML · RAG-LLM)</text>
+
+  <!-- ==================== 1. NGUỒN DỮ LIỆU (LEFT) ==================== -->
+  <text x="145" y="102" class="label">Nguồn dữ liệu</text>
+  <rect x="42" y="120" width="206" height="118" rx="18" class="stroke-main" />
+
+  <!-- CSV Document Icon -->
+  <g transform="translate(66, 138)">
+    <path d="M0,4 C0,1.8 1.8,0 4,0 L46,0 L64,18 L64,78 C64,80.2 62.2,82 60,82 L4,82 C1.8,82 0,80.2 0,78 Z" fill="#FFFFFF" stroke="#1A1B23" stroke-width="2" />
+    <path d="M46,0 L46,18 L64,18" fill="none" stroke="#1A1B23" stroke-width="2" stroke-linejoin="round" />
+    <rect x="7" y="34" width="50" height="24" rx="5" fill="#E11D48" />
+    <text x="32" y="50" class="badge-text">CSV</text>
+    <line x1="12" y1="68" x2="52" y2="68" stroke="#C4C5D7" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+
+  <!-- API Document Icon -->
+  <g transform="translate(154, 138)">
+    <path d="M0,4 C0,1.8 1.8,0 4,0 L46,0 L64,18 L64,78 C64,80.2 62.2,82 60,82 L4,82 C1.8,82 0,80.2 0,78 Z" fill="#FFFFFF" stroke="#1A1B23" stroke-width="2" />
+    <path d="M46,0 L46,18 L64,18" fill="none" stroke="#1A1B23" stroke-width="2" stroke-linejoin="round" />
+    <rect x="7" y="34" width="50" height="24" rx="5" fill="#0037B0" />
+    <text x="32" y="50" class="badge-text">API</text>
+    <line x1="12" y1="68" x2="52" y2="68" stroke="#C4C5D7" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+
+  <!-- 3 dots + down arrow to ETL Metadata -->
+  <circle cx="129" cy="256" r="3.2" fill="#9CA3AF" />
+  <circle cx="145" cy="256" r="3.2" fill="#9CA3AF" />
+  <circle cx="161" cy="256" r="3.2" fill="#9CA3AF" />
+  <line x1="145" y1="268" x2="145" y2="306" class="arrow-line" marker-end="url(#arrow)" />
+
+  <!-- ETL Cleaning Section (like Metadata in reference) -->
+  <text x="145" y="334" class="label">Làm sạch (ETL)</text>
+  <g transform="translate(46, 352)">
+    <circle cx="14" cy="14" r="13" fill="#15803D" />
+    <path d="M8,14 L12.5,18.5 L20.5,9.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="36" y="13" class="sub-left" font-weight="600">Loại trùng &amp; Transfer-Out</text>
+    <text x="36" y="29" class="sub-left" fill="#747686">2.461 dòng CSV gốc</text>
+  </g>
+  <g transform="translate(46, 404)">
+    <circle cx="14" cy="14" r="13" fill="#15803D" />
+    <path d="M8,14 L12.5,18.5 L20.5,9.5" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="36" y="13" class="sub-left" font-weight="600">Điền thiếu &amp; API tỷ giá</text>
+    <text x="36" y="29" class="sub-left" fill="#747686">INR → VNĐ + Cập nhật 2026</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="252" y1="179" x2="306" y2="179" class="arrow-line" marker-end="url(#arrow)" />
+
+  <!-- ==================== 2. SQLITE CSDL (CYLINDER) ==================== -->
+  <text x="372" y="102" class="label">SQLite</text>
+  <g transform="translate(316, 132)">
+    <!-- Cylinder body -->
+    <path d="M0,18 L0,78 C0,88 25,96 56,96 C87,96 112,88 112,78 L112,18 Z" fill="#E8ECF5" stroke="#1A1B23" stroke-width="2.2" />
+    <!-- Middle band -->
+    <path d="M0,48 C0,58 25,66 56,66 C87,66 112,58 112,48" fill="none" stroke="#1A1B23" stroke-width="1.8" />
+    <!-- Top ellipse -->
+    <ellipse cx="56" cy="18" rx="56" ry="16" fill="#FFFFFF" stroke="#1A1B23" stroke-width="2.2" />
+  </g>
+  <text x="372" y="256" class="label" font-size="14.5">CSDL Lưu trữ</text>
+  <text x="372" y="275" class="sub">3.494 giao dịch</text>
+  <text x="372" y="293" class="sub">&amp; Thùng rác 30 ngày</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="434" y1="179" x2="486" y2="179" class="arrow-line" marker-end="url(#arrow)" />
+
+  <!-- ==================== 3. EDA & ML (EMBEDDINGS POSITION) ==================== -->
+  <text x="588" y="102" class="label">Phân tích EDA &amp; ML</text>
+  <rect x="494" y="138" width="188" height="82" rx="14" class="stroke-main" />
+  <!-- Gear/Chart icon -->
+  <g transform="translate(508, 161)">
+    <rect x="0" y="16" width="8" height="20" rx="2" fill="#0037B0" />
+    <rect x="12" y="8" width="8" height="28" rx="2" fill="#0D9488" />
+    <rect x="24" y="0" width="8" height="36" rx="2" fill="#E11D48" />
+  </g>
+  <text x="614" y="166" class="label" font-size="14.5">EDA · K-Means</text>
+  <text x="614" y="187" class="sub">Isolation Forest</text>
+  <text x="614" y="205" class="sub">Pareto · Boxplot</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="686" y1="179" x2="736" y2="179" class="arrow-line" marker-end="url(#arrow)" />
+
+  <!-- ==================== 4. RETRIEVE (TF-IDF RAG) ==================== -->
+  <text x="792" y="102" class="label">Retrieve (RAG)</text>
+  <g transform="translate(744, 133)">
+    <circle cx="48" cy="46" r="40" fill="#FFFFFF" stroke="#1A1B23" stroke-width="2.2" />
+    <!-- Magnifying glass inside -->
+    <circle cx="44" cy="42" r="15" fill="#F0F3F9" stroke="#1A1B23" stroke-width="2.2" />
+    <line x1="55" y1="53" x2="67" y2="65" stroke="#1A1B23" stroke-width="3" stroke-linecap="round" />
+  </g>
+  <text x="792" y="256" class="label" font-size="14.5">TF-IDF + Cosine</text>
+  <text x="792" y="275" class="sub">Top-5 ngữ cảnh</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="842" y1="179" x2="892" y2="179" class="arrow-line" marker-end="url(#arrow)" />
+
+  <!-- ==================== 5. GEMINI LLM (RAG CARD ON RIGHT) ==================== -->
+  <text x="1084" y="102" class="label">LLM (Gemini 2.5 Flash)</text>
+  <rect x="900" y="120" width="368" height="304" rx="22" class="stroke-main" />
+
+  <!-- Top System Prompt bubble -->
+  <rect x="922" y="142" width="324" height="126" rx="14" fill="#F0F3F9" />
+  <text x="940" y="168" class="code-title">System Prompt:</text>
+  <text x="940" y="192" class="code-body">Trả lời dựa trên ngữ cảnh RAG</text>
+  <text x="940" y="213" class="code-body">từ SQLite, EDA, K-Means &amp; Outlier;</text>
+  <text x="940" y="234" class="code-body">nếu thiếu API Key → Local RAG</text>
+  <text x="940" y="255" class="code-body" fill="#0037B0">Trích dẫn số liệu &amp; nguồn cụ thể</text>
+
+  <!-- Bottom LLM Output bubble -->
+  <rect x="922" y="286" width="324" height="116" rx="14" fill="#FFFFFF" stroke="#C4C5D7" stroke-width="1.8" />
+  <text x="940" y="314" class="code-title" fill="#0037B0">Phản hồi AI (RAG + LLM):</text>
+  <text x="940" y="338" class="code-body">• Phân tích sức khỏe tài chính</text>
+  <text x="940" y="359" class="code-body">• Đề xuất tối ưu ngân sách</text>
+  <text x="940" y="380" class="code-body">• Kèm điểm Cosine Similarity</text>
+
+  <!-- ==================== FALLBACK PATH (FROM SQLITE/EDA TO WEB APP) ==================== -->
+  <line x1="588" y1="224" x2="588" y2="412" class="arrow-line" />
+  <text x="588" y="442" class="label">Fallback (Local RAG)</text>
+  <text x="588" y="462" class="sub">Khi không có Gemini API Key</text>
+  <path d="M 588 476 L 588 518 Q 588 538 608 538 L 932 538" class="arrow-line" marker-end="url(#arrow)" />
+
+  <!-- Arrow from RAG/LLM down to Web App -->
+  <line x1="1084" y1="426" x2="1084" y2="494" class="arrow-line" marker-end="url(#arrow)" />
+
+  <!-- ==================== 6. WEB APP (NICEGUI) ==================== -->
+  <rect x="940" y="502" width="288" height="72" rx="16" class="stroke-main" />
+  <!-- User / Browser icon -->
+  <g transform="translate(962, 520)">
+    <circle cx="16" cy="11" r="7" fill="none" stroke="#0037B0" stroke-width="2.2" />
+    <path d="M4,32 C4,24 9,20 16,20 C23,20 28,24 28,32" fill="none" stroke="#0037B0" stroke-width="2.2" stroke-linecap="round" />
+  </g>
+  <text x="1102" y="534" class="label" font-size="16" fill="#0037B0">Web App (NiceGUI)</text>
+  <text x="1102" y="556" class="sub">Tổng quan · EDA · Hội thoại AI</text>
+</svg>

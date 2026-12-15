@@ -149,7 +149,10 @@ class AppState:
 
         # Ensure selected period has valid fallback if DB changed
         presets = [p[0] for p in analytics.get_available_period_presets(self.transactions)]
-        is_custom_period = len(self.period) in (7, 10) or self.period.startswith("WEEK-") or self.period.startswith("YEAR-")
+        is_custom_period = (
+            len(self.period) in (7, 10)
+            or self.period.startswith(("WEEK-", "YEAR-", "QUARTER-", "RANGE-"))
+        )
         if self.period not in presets and not is_custom_period:
             self.period = presets[1] if len(presets) > 1 else "ALL"
 
@@ -242,6 +245,7 @@ def index_page() -> None:
     def switch_tab(tab_key: str) -> None:
         state.active_tab = tab_key
         render_nav_tabs.refresh()
+        render_header_controls.refresh()
         render_mobile_bottom_nav.refresh()
         dashboard_container.set_visibility(tab_key == "dashboard")
         eda_container.set_visibility(tab_key == "eda")
@@ -272,7 +276,6 @@ def index_page() -> None:
                     ui.label("Chỉnh sửa giao dịch" if is_edit else "Ghi giao dịch mới").classes(
                         "font-display text-[20px] font-semibold text-[#1A1B23]"
                     )
-                    ui.label("Lưu trực tiếp vào CSDL SQLite").classes("text-xs text-[#747686]")
                 ui.button(icon="close", on_click=tx_dialog.close).props("flat round dense").classes("text-[#434655]")
 
             with ui.column().classes("w-full px-6 py-5 gap-3.5"):
@@ -583,39 +586,229 @@ def index_page() -> None:
 
     def open_date_picker() -> None:
         date_picker_dialog.clear()
-        init_mode = (
-            "week"
-            if state.period.startswith("WEEK-")
-            else ("month" if len(state.period) == 7 else ("year" if state.period.startswith("YEAR-") else "day"))
-        )
-        with date_picker_dialog, ui.card().classes("p-4 rounded-2xl w-full max-w-[360px] gap-3"):
-            ui.label("Chọn thời gian theo lịch").classes("font-display text-base font-semibold text-[#1A1B23]")
-            scope_toggle = ui.toggle(
-                {"day": "Ngày", "week": "Tuần", "month": "Tháng", "year": "Năm"},
-                value=init_mode,
-            ).props("no-caps spread unelevated toggle-color=primary dense").classes("w-full border border-[#E0E5F0] rounded-lg text-xs")
 
-            dt_widget = ui.date(value=state.default_drawer_date()).classes("w-full")
+        if state.period.startswith("RANGE-"):
+            init_mode = "range"
+            r_parts = state.period[6:].split("_")
+            init_start = r_parts[0] if len(r_parts) == 2 else state.default_drawer_date()
+            init_end = r_parts[1] if len(r_parts) == 2 else state.default_drawer_date()
+            init_year = int(init_start[:4])
+            init_month = int(init_start[5:7])
+        elif state.period.startswith("WEEK-"):
+            init_mode = "week"
+            init_start = state.period[5:]
+            init_end = init_start
+            init_year = int(init_start[:4])
+            init_month = int(init_start[5:7])
+        elif len(state.period) == 7:
+            init_mode = "month"
+            init_start = f"{state.period}-01"
+            init_end = init_start
+            init_year = int(init_start[:4])
+            init_month = int(init_start[5:7])
+        elif state.period.startswith("YEAR-"):
+            init_mode = "year"
+            init_year = int(state.period[5:])
+            init_month = 12 if init_year == 2026 else 6
+            init_start = f"{init_year}-{init_month:02d}-15"
+            init_end = init_start
+        else:
+            init_mode = "day"
+            init_start = state.default_drawer_date()
+            init_end = init_start
+            init_year = int(init_start[:4])
+            init_month = int(init_start[5:7])
 
-            def apply_date() -> None:
-                val = dt_widget.value
-                if not val:
-                    return
-                mode = scope_toggle.value or "day"
-                if mode == "week":
-                    state.period = f"WEEK-{val}"
-                elif mode == "month":
-                    state.period = val[:7]
-                elif mode == "year":
-                    state.period = f"YEAR-{val[:4]}"
-                else:
-                    state.period = val
-                date_picker_dialog.close()
-                refresh_ui()
+        picker_state = {
+            "mode": init_mode,
+            "date": init_start,
+            "year": init_year,
+            "month": init_month,
+            "year_page_start": 2015,
+            "range_start": init_start,
+            "range_end": init_end,
+        }
 
-            with ui.row().classes("w-full justify-end gap-2 mt-1"):
-                ui.button("Đóng", on_click=date_picker_dialog.close).props("flat no-caps")
-                ui.button("Áp dụng", on_click=apply_date).props("unelevated no-caps").classes("bg-[#0037B0] text-white font-semibold px-4 rounded-lg")
+        active_event_dates = sorted({t["date"].replace("-", "/") for t in state.transactions})
+
+        def compute_preview_period() -> str:
+            m = picker_state["mode"]
+            d = picker_state["date"] or "2026-12-15"
+            if m == "week":
+                return f"WEEK-{d}"
+            if m == "month":
+                return f"{picker_state['year']}-{picker_state['month']:02d}"
+            if m == "year":
+                return f"YEAR-{picker_state['year']}"
+            if m == "range":
+                rs = picker_state["range_start"] or d
+                re_ = picker_state["range_end"] or d
+                return f"RANGE-{min(rs, re_)}_{max(rs, re_)}"
+            return d
+
+        with date_picker_dialog, ui.card().classes("w-full max-w-[460px] p-0 rounded-2xl overflow-hidden"):
+            # Top Header
+            with ui.row().classes("w-full items-center justify-between px-5 py-3.5 bg-[#0037B0] text-white"):
+                with ui.row().classes("items-center gap-2.5"):
+                    ms_icon("calendar_month", 22, "#FFFFFF")
+                    ui.label("Bộ chọn thời gian & Lịch").classes("font-display text-[17px] font-semibold")
+                ui.button(icon="close", on_click=date_picker_dialog.close).props("flat round dense").classes("text-white")
+
+            # Top Control Bar (Dropdown Chế độ lọc + Đang chọn) — full width above picker
+            with ui.row().classes("w-full items-center justify-between gap-3 px-5 py-3 bg-[#F6F8FB] border-b border-[#E0E5F0] flex-wrap"):
+                mode_select = ui.select(
+                    options={
+                        "day": "Theo ngày (24h)",
+                        "week": "Theo tuần (7 ngày)",
+                        "month": "Theo tháng",
+                        "year": "Theo năm",
+                        "range": "Khoảng ngày",
+                    },
+                    value=picker_state["mode"],
+                    label="Chế độ lọc",
+                ).props("outlined dense").classes("w-[175px] bg-white text-xs")
+
+                preview_box = ui.column().classes("gap-0 items-end flex-1 min-w-[140px]")
+
+            # Full-width Adaptive Picker Area underneath
+            picker_panel = ui.column().classes("w-full p-5 bg-white items-center justify-center min-h-[300px]")
+
+            # Footer
+            with ui.row().classes("w-full items-center justify-end gap-2 px-5 py-3 bg-[#F6F8FB] border-t border-[#E0E5F0]"):
+                ui.button("Hủy", on_click=date_picker_dialog.close).props("flat no-caps").classes("text-xs text-[#434655]")
+
+                def confirm_apply() -> None:
+                    state.period = compute_preview_period()
+                    date_picker_dialog.close()
+                    refresh_ui()
+
+                ui.button("Áp dụng bộ lọc", icon="check", on_click=confirm_apply).props("unelevated no-caps").classes(
+                    "bg-[#0037B0] text-white font-semibold px-4 rounded-lg text-xs"
+                )
+
+            def render_preview() -> None:
+                p_lbl = analytics.format_period_label(compute_preview_period())
+                preview_box.clear()
+                with preview_box:
+                    ui.label("ĐANG CHỌN").classes("text-[10px] font-bold tracking-wider text-[#747686]")
+                    ui.label(p_lbl).classes("text-sm font-bold text-[#0037B0] text-right")
+
+            def render_picker_panel() -> None:
+                cur_m = picker_state["mode"]
+                picker_panel.clear()
+                with picker_panel:
+                    if cur_m in ("day", "week"):
+                        if cur_m == "week":
+                            ui.label("Chọn một ngày bất kỳ để xem cả tuần (T2 – CN)").classes("text-xs text-[#747686] mb-1")
+                        cal = ui.date(value=picker_state["date"]).props("minimal color=primary event-color=teal-7").classes("w-full shadow-none")
+                        cal._props["events"] = active_event_dates
+                        cal.on_value_change(
+                            lambda e: (picker_state.__setitem__("date", e.value), render_preview()) if e.value else None
+                        )
+
+                    elif cur_m == "month":
+                        with ui.row().classes("w-full items-center justify-between mb-3 px-2"):
+                            ui.button(
+                                icon="chevron_left",
+                                on_click=lambda: (picker_state.__setitem__("year", picker_state["year"] - 1), render_picker_panel(), render_preview()),
+                            ).props("flat round dense").classes("text-[#434655]")
+                            ui.label(f"Năm {picker_state['year']}").classes("font-display text-lg font-semibold text-[#1A1B23]")
+                            ui.button(
+                                icon="chevron_right",
+                                on_click=lambda: (picker_state.__setitem__("year", picker_state["year"] + 1), render_picker_panel(), render_preview()),
+                            ).props("flat round dense").classes("text-[#434655]")
+
+                        with ui.element("div").classes("w-full grid grid-cols-3 gap-2.5"):
+                            for m_idx in range(1, 13):
+                                is_sel = picker_state["month"] == m_idx
+                                cls = (
+                                    "h-11 rounded-xl text-xs font-semibold border border-[#0037B0] bg-[#0037B0] text-white"
+                                    if is_sel
+                                    else "h-11 rounded-xl text-xs font-semibold border border-[#E0E5F0] bg-[#F6F8FB] text-[#1A1B23] hover:bg-[#DCE1FF]/50"
+                                )
+                                ui.button(
+                                    f"Tháng {m_idx}",
+                                    on_click=lambda _, mm=m_idx: (picker_state.__setitem__("month", mm), render_picker_panel(), render_preview()),
+                                ).props("flat no-caps dense").classes(cls)
+
+                    elif cur_m == "year":
+                        ys = picker_state["year_page_start"]
+                        ye = ys + 11
+                        with ui.row().classes("w-full items-center justify-between mb-3 px-2"):
+                            ui.button(
+                                icon="chevron_left",
+                                on_click=lambda: (picker_state.__setitem__("year_page_start", ys - 12), render_picker_panel()),
+                            ).props("flat round dense").classes("text-[#434655]")
+                            ui.label(f"Giai đoạn {ys} – {ye}").classes("font-display text-base font-semibold text-[#1A1B23]")
+                            ui.button(
+                                icon="chevron_right",
+                                on_click=lambda: (picker_state.__setitem__("year_page_start", ys + 12), render_picker_panel()),
+                            ).props("flat round dense").classes("text-[#434655]")
+
+                        with ui.element("div").classes("w-full grid grid-cols-3 gap-2.5"):
+                            for yr in range(ys, ye + 1):
+                                is_sel = picker_state["year"] == yr
+                                cls = (
+                                    "h-12 rounded-xl text-sm font-bold border border-[#0037B0] bg-[#0037B0] text-white"
+                                    if is_sel
+                                    else "h-12 rounded-xl text-sm font-semibold border border-[#E0E5F0] bg-[#F6F8FB] text-[#1A1B23] hover:bg-[#DCE1FF]/50"
+                                )
+                                ui.button(
+                                    str(yr),
+                                    on_click=lambda _, yv=yr: (picker_state.__setitem__("year", yv), render_picker_panel(), render_preview()),
+                                ).props("flat no-caps dense").classes(cls)
+
+                    elif cur_m == "range":
+                        ui.label("Chọn ngày bắt đầu & kết thúc (nhấn biểu tượng lịch để mở lịch mini)").classes(
+                            "text-xs text-[#747686] mb-3 text-center"
+                        )
+                        with ui.column().classes("w-full gap-4"):
+                            # Từ ngày + Mini Calendar Popup
+                            with ui.input(label="Từ ngày", value=picker_state["range_start"]).props("outlined dense").classes("w-full") as rs_in:
+                                with ui.menu().props("no-parent-event") as rs_menu:
+                                    rs_cal = ui.date(value=picker_state["range_start"]).props("minimal color=primary event-color=teal-7")
+                                    rs_cal._props["events"] = active_event_dates
+
+                                    def on_rs_pick(e: Any) -> None:
+                                        if e.value:
+                                            picker_state["range_start"] = e.value
+                                            rs_in.value = e.value
+                                            rs_menu.close()
+                                            render_preview()
+
+                                    rs_cal.on_value_change(on_rs_pick)
+                                with rs_in.add_slot("append"):
+                                    ui.icon("calendar_month").on("click", rs_menu.open).classes("cursor-pointer text-[#0037B0]")
+                            rs_in.on_value_change(lambda e: (picker_state.__setitem__("range_start", e.value or ""), render_preview()))
+
+                            # Đến ngày + Mini Calendar Popup
+                            with ui.input(label="Đến ngày", value=picker_state["range_end"]).props("outlined dense").classes("w-full") as re_in:
+                                with ui.menu().props("no-parent-event") as re_menu:
+                                    re_cal = ui.date(value=picker_state["range_end"]).props("minimal color=primary event-color=teal-7")
+                                    re_cal._props["events"] = active_event_dates
+
+                                    def on_re_pick(e: Any) -> None:
+                                        if e.value:
+                                            picker_state["range_end"] = e.value
+                                            re_in.value = e.value
+                                            re_menu.close()
+                                            render_preview()
+
+                                    re_cal.on_value_change(on_re_pick)
+                                with re_in.add_slot("append"):
+                                    ui.icon("calendar_month").on("click", re_menu.open).classes("cursor-pointer text-[#0037B0]")
+                            re_in.on_value_change(lambda e: (picker_state.__setitem__("range_end", e.value or ""), render_preview()))
+
+            def on_mode_change(e: Any) -> None:
+                if e.value:
+                    picker_state["mode"] = e.value
+                    render_picker_panel()
+                    render_preview()
+
+            mode_select.on_value_change(on_mode_change)
+            render_picker_panel()
+            render_preview()
+
         date_picker_dialog.open()
 
     def open_trash_dialog() -> None:
@@ -757,7 +950,7 @@ def index_page() -> None:
                         ms_icon("account_balance_wallet", 20, "#FFFFFF")
                     with ui.column().classes("gap-0"):
                         ui.label("Sổ Chi Tiêu").classes("font-display text-[19px] font-semibold leading-tight text-[#1A1B23]")
-                        ui.label("Python · SQLite · Real Data EDA").classes("text-[11px] font-semibold tracking-wide text-[#4D5B94]")
+                        ui.label("Ứng dụng hỗ trợ quản lý thu chi cá nhân").classes("text-[11px] font-semibold tracking-wide text-[#4D5B94]")
 
                 @ui.refreshable
                 def render_nav_tabs() -> None:
@@ -778,32 +971,36 @@ def index_page() -> None:
 
                 render_nav_tabs()
 
-            # Period Controls + CTA (clean flex-wrap, zero horizontal scrollbar)
+            # Period Controls + CTA (hide period/calendar filter in "EDA trên Dữ liệu gốc")
             @ui.refreshable
             def render_header_controls() -> None:
                 presets = analytics.get_available_period_presets(state.transactions)
+                hide_period_filter = state.active_tab == "eda" and state.eda_scope == "original"
+
                 with ui.row().classes("w-full lg:w-auto items-center justify-between lg:justify-end gap-2 flex-wrap"):
-                    with ui.row().classes("items-center bg-[#F0F3F9] p-1 rounded-xl gap-0.5 flex-wrap"):
-                        for p_code, p_label in presets:
-                            active = state.period == p_code
-                            btn_cls = (
-                                "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#0037B0] shadow-xs"
-                                if active
-                                else "px-2.5 py-1 rounded-lg text-xs font-semibold text-[#434655] hover:bg-white/60"
-                            )
-                            ui.button(
-                                p_label,
-                                on_click=lambda _, pc=p_code: (setattr(state, "period", pc), refresh_ui()),
-                            ).props("flat no-caps dense").classes(btn_cls)
+                    if not hide_period_filter:
+                        with ui.row().classes("items-center bg-[#F0F3F9] p-1 rounded-xl gap-0.5 flex-wrap"):
+                            for p_code, p_label in presets:
+                                active = state.period == p_code
+                                btn_cls = (
+                                    "px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-[#0037B0] shadow-xs"
+                                    if active
+                                    else "px-2.5 py-1 rounded-lg text-xs font-semibold text-[#434655] hover:bg-white/60"
+                                )
+                                ui.button(
+                                    p_label,
+                                    on_click=lambda _, pc=p_code: (setattr(state, "period", pc), refresh_ui()),
+                                ).props("flat no-caps dense").classes(btn_cls)
 
                     with ui.row().classes("items-center gap-1.5 flex-wrap"):
-                        preset_codes = {p[0] for p in presets}
-                        is_custom_cal = state.period not in preset_codes
-                        day_lbl = analytics.format_period_label(state.period, compact=True) if is_custom_cal else "Lịch"
-                        ui.button(day_lbl, icon="calendar_month", on_click=open_date_picker).props("outline no-caps dense").classes(
-                            "px-2.5 h-8 rounded-lg text-xs font-semibold "
-                            + ("border-[#0037B0] text-[#0037B0] bg-[#DCE1FF]/40" if is_custom_cal else "border-[#C4C5D7] text-[#434655]")
-                        ).tooltip("Chọn ngày cụ thể và xem theo Ngày / Tuần / Tháng / Năm")
+                        if not hide_period_filter:
+                            preset_codes = {p[0] for p in presets}
+                            is_custom_cal = state.period not in preset_codes
+                            day_lbl = analytics.format_period_label(state.period, compact=True) if is_custom_cal else "Lịch"
+                            ui.button(day_lbl, icon="calendar_month", on_click=open_date_picker).props("outline no-caps dense").classes(
+                                "px-2.5 h-8 rounded-lg text-xs font-semibold "
+                                + ("border-[#0037B0] text-[#0037B0] bg-[#DCE1FF]/40" if is_custom_cal else "border-[#C4C5D7] text-[#434655]")
+                            ).tooltip("Chọn ngày cụ thể và xem theo Ngày / Tuần / Tháng / Quý / Năm / Khoảng")
 
                         trash_n = len(state.trash_transactions)
                         trash_lbl = f"{trash_n}" if trash_n > 0 else ""
@@ -913,16 +1110,22 @@ def index_page() -> None:
 
         render_kpi_strip()
 
-        # 2. Main 12-Column Grid
+        # 2. Main 12-Column Grid (mobile: display:contents reorders Lịch sử thu chi right under Xu hướng Thu - Chi)
         with ui.element("div").classes("w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"):
-            # LEFT 7 COLUMNS
-            with ui.column().classes("lg:col-span-7 w-full gap-6"):
-                # 2A. Trend Chart Card
+            # LEFT 7 COLUMNS on desktop
+            with ui.element("div").classes("contents lg:flex lg:flex-col lg:col-span-7 w-full gap-6"):
+                # 2A. Trend Chart Card (auto-adapts to selected period: 24h / 7d / 4w / 12m / years)
                 def build_trend_chart_options() -> tuple[str, dict[str, Any]]:
-                    trend_data = analytics.compute_trend_buckets(state.transactions, state.period, state.trend_mode)
+                    trend_data = analytics.compute_trend_buckets(state.transactions, state.period)
                     buckets = trend_data["buckets"]
-                    income_vals = [round(b["income"] / 1_000_000, 2) for b in buckets]
-                    expense_vals = [round(b["expense"] / 1_000_000, 2) for b in buckets]
+                    max_val = max((max(b["income"], b["expense"]) for b in buckets), default=0)
+                    use_k = max_val < 2_000_000
+                    div = 1_000 if use_k else 1_000_000
+                    unit = "nghìn ₫" if use_k else "triệu ₫"
+                    unit_short = "k" if use_k else "tr"
+
+                    income_vals = [round(b["income"] / div, 2 if not use_k else 0) for b in buckets]
+                    expense_vals = [round(b["expense"] / div, 2 if not use_k else 0) for b in buckets]
                     opts = {
                         "animationDuration": 350,
                         "tooltip": {
@@ -943,27 +1146,31 @@ def index_page() -> None:
                             "type": "category",
                             "data": [b["label"] for b in buckets],
                             "axisLine": {"lineStyle": {"color": "#E0E5F0"}},
-                            "axisLabel": {"color": "#434655", "fontSize": 11, "interval": 0},
+                            "axisLabel": {
+                                "color": "#434655",
+                                "fontSize": 10 if len(buckets) > 12 else 11,
+                                "interval": 1 if len(buckets) >= 24 else 0,
+                            },
                         },
                         "yAxis": {
                             "type": "value",
-                            "name": "triệu ₫",
+                            "name": unit,
                             "nameTextStyle": {"color": "#747686", "fontSize": 11, "padding": [0, 0, 0, 8]},
                             "splitLine": {"lineStyle": {"color": "#F0F3F9", "type": "dashed"}},
-                            "axisLabel": {"color": "#747686", "fontSize": 11, "formatter": "{value}tr"},
+                            "axisLabel": {"color": "#747686", "fontSize": 11, "formatter": f"{{value}}{unit_short}"},
                         },
                         "series": [
                             {
-                                "name": "Thu nhập (tr ₫)",
+                                "name": f"Thu nhập ({unit_short})",
                                 "type": "bar",
-                                "barMaxWidth": 26,
+                                "barMaxWidth": 24,
                                 "itemStyle": {"color": "#15803D", "borderRadius": [6, 6, 0, 0]},
                                 "data": income_vals,
                             },
                             {
-                                "name": "Chi tiêu (tr ₫)",
+                                "name": f"Chi tiêu ({unit_short})",
                                 "type": "bar",
-                                "barMaxWidth": 26,
+                                "barMaxWidth": 24,
                                 "itemStyle": {"color": "#0037B0", "borderRadius": [6, 6, 0, 0]},
                                 "data": expense_vals,
                             },
@@ -971,28 +1178,10 @@ def index_page() -> None:
                     }
                     return trend_data["subtitle"], opts
 
-                with ui.element("div").classes("app-card w-full p-5 flex flex-col gap-4"):
-                    with ui.row().classes("w-full items-start justify-between gap-3 flex-wrap"):
-                        with ui.column().classes("gap-0.5"):
-                            ui.label("Xu hướng Thu – Chi").classes("font-display text-[19px] font-semibold text-[#1A1B23]")
-                            trend_subtitle_lbl = ui.label("").classes("text-xs text-[#747686]")
-
-                        @ui.refreshable
-                        def render_trend_mode_buttons() -> None:
-                            with ui.row().classes("bg-[#F0F3F9] p-1 rounded-xl gap-1"):
-                                for mode_key, mode_lbl in [("weekly", "Tuần"), ("monthly", "Tháng"), ("yearly", "Năm")]:
-                                    active = state.trend_mode == mode_key
-                                    cls = (
-                                        "px-3 py-1 rounded-lg text-xs font-semibold bg-white text-[#0037B0] shadow-xs"
-                                        if active
-                                        else "px-3 py-1 rounded-lg text-xs font-semibold text-[#434655]"
-                                    )
-                                    ui.button(
-                                        mode_lbl,
-                                        on_click=lambda _, mk=mode_key: (setattr(state, "trend_mode", mk), update_trend_card()),
-                                    ).props("flat no-caps dense").classes(cls)
-
-                        render_trend_mode_buttons()
+                with ui.element("div").classes("app-card w-full p-5 flex flex-col gap-4 order-1 lg:order-none"):
+                    with ui.column().classes("gap-0.5"):
+                        ui.label("Xu hướng Thu – Chi").classes("font-display text-[19px] font-semibold text-[#1A1B23]")
+                        trend_subtitle_lbl = ui.label("").classes("text-xs text-[#747686]")
 
                     init_sub, init_opts = build_trend_chart_options()
                     trend_subtitle_lbl.set_text(init_sub)
@@ -1001,7 +1190,6 @@ def index_page() -> None:
                 def update_trend_card() -> None:
                     sub, new_opts = build_trend_chart_options()
                     trend_subtitle_lbl.set_text(sub)
-                    render_trend_mode_buttons.refresh()
                     trend_chart.options.clear()
                     trend_chart.options.update(new_opts)
                     trend_chart.update()
@@ -1068,7 +1256,7 @@ def index_page() -> None:
                     }
                     return breakdown, donut_opts
 
-                with ui.element("div").classes("app-card w-full p-5 flex flex-col gap-4"):
+                with ui.element("div").classes("app-card w-full p-5 flex flex-col gap-4 order-3 lg:order-none"):
                     with ui.row().classes("w-full items-center justify-between gap-2 flex-wrap"):
                         with ui.column().classes("gap-0.5"):
                             ui.label("Cơ cấu chi tiêu").classes("font-display text-[19px] font-semibold text-[#1A1B23]")
@@ -1199,10 +1387,11 @@ def index_page() -> None:
                                             f"width:{fill_w}%;background:{bar_color};"
                                         )
 
-                render_budget_card()
+                with ui.element("div").classes("w-full order-4 lg:order-none"):
+                    render_budget_card()
 
-            # RIGHT 5 COLUMNS
-            with ui.column().classes("lg:col-span-5 w-full gap-6"):
+            # RIGHT 5 COLUMNS on desktop
+            with ui.element("div").classes("contents lg:flex lg:flex-col lg:col-span-5 w-full gap-6"):
                 # 2D. Smart Insights Card
                 @ui.refreshable
                 def render_insights_card() -> None:
@@ -1241,7 +1430,8 @@ def index_page() -> None:
                                         ui.label(ins["title"]).classes("text-xs font-bold").style(f"color:{fg};")
                                         ui.label(ins["body"]).classes("text-xs text-[#434655] leading-relaxed")
 
-                render_insights_card()
+                with ui.element("div").classes("w-full order-5 lg:order-none"):
+                    render_insights_card()
 
                 # 2E. Transaction Ledger Card ("Lịch sử thu chi" + calendar filter)
                 ledger_cal_dialog = ui.dialog()
@@ -1493,7 +1683,8 @@ def index_page() -> None:
                                                 "text-xs font-semibold text-[#0037B0] border-[#C4C5D7] px-4 rounded-lg"
                                             )
 
-                render_ledger_card()
+                with ui.element("div").classes("w-full order-2 lg:order-none"):
+                    render_ledger_card()
 
     # =========================================================================
     # TAB 2: PHÂN TÍCH EDA & BÁO CÁO LÀM SẠCH DỮ LIỆU THỰC TẾ
@@ -1520,7 +1711,11 @@ def index_page() -> None:
                         ui.button(
                             sc_lbl,
                             icon=sc_ic,
-                            on_click=lambda _, k=sc_key: (setattr(state, "eda_scope", k), render_eda_workspace.refresh()),
+                            on_click=lambda _, k=sc_key: (
+                                setattr(state, "eda_scope", k),
+                                render_header_controls.refresh(),
+                                render_eda_workspace.refresh(),
+                            ),
                         ).props("flat no-caps dense").classes(cls)
 
                 scope_badge = (
