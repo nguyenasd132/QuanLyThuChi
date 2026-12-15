@@ -1,6 +1,0 @@
-{
-  "name": "Sổ Chi Tiêu",
-  "description": "Quản lý và phân tích thu chi cá nhân, ngân sách danh mục và dòng tiền dự án với trợ lý AI.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
